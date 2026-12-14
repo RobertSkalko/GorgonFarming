@@ -1,0 +1,18 @@
+{
+  "id": "fungal-hollow",
+  "name": "Fungal Hollow",
+  "icon": "fungal-hollow.png",
+  "location": "Sun Vale",
+  "tags": ["open-world", "group-content", "soloable", "repeatable"],
+  "mobLevels": { "min": 35, "max": 45 },
+  "recommendedLevels": { "group": 35, "solo": 45 },
+  "mobTypes": ["normal", "elite"],
+  "preparation": "medium",
+  "extraPreparation": "Acid resistance and a disease cure for the longer loops.",
+  "inventory": "medium",
+  "rewards": ["xp", "loot", "recipes"],
+  "description": "A bright, rotting basin of fungus and overgrown elementals. The open layout lets a group spread out, but straying too far pulls the whole grove. Alchemy-minded players like it for the reagent density and the recipe drops from the elite spawns.",
+  "weakness": ["fire", "slashing"],
+  "resistance": ["acid"],
+  "incoming": ["acid", "cold", "nature"]
+}

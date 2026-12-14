@@ -1,0 +1,18 @@
+{
+  "id": "yeti-caverns",
+  "name": "Yeti Caverns",
+  "icon": "yeti-caverns.png",
+  "location": "Kur Mountains",
+  "tags": ["dungeon", "group-content", "soloable", "daily-quest"],
+  "mobLevels": { "min": 45, "max": 55 },
+  "recommendedLevels": { "group": 45, "solo": 65 },
+  "mobTypes": ["elite", "boss", "rare"],
+  "preparation": "medium",
+  "extraPreparation": "Cold weather gear, fear breaks and a second stack of potions for the boss.",
+  "inventory": "heavy",
+  "rewards": ["loot", "xp", "skins", "rare-drops"],
+  "description": "Frozen tunnels high in the Kur Mountains, home to yetis, ice elementals and a rare spawn that anchors the daily circuit. The cold aura wears down unprepared groups before the pulls do. Solo farming works, but only on the outer loops and well above the group level.",
+  "weakness": ["fire", "electricity"],
+  "resistance": ["cold"],
+  "incoming": ["cold", "crushing"]
+}

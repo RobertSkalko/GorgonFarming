@@ -1,0 +1,621 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ElementIcon } from "../components/ElementIcon";
+import {
+  elements,
+  inventory,
+  mobTypes,
+  preparation,
+  rewards,
+  tags,
+  type Tone
+} from "../lib/config";
+import { useCatalog } from "../lib/drafts";
+import { blankSpot, issueList, spotSchema, type Spot } from "../lib/schema";
+import { copyText, downloadJson, slugify } from "../lib/utils";
+import { referenceIssues } from "../lib/validate";
+
+type ListKey = "tags" | "mobTypes" | "rewards" | "weakness" | "resistance" | "incoming";
+type ElementTone = "weak" | "resist" | "incoming";
+
+const elementToneClass: Record<ElementTone, string> = {
+  weak: "is-weak",
+  resist: "is-resist",
+  incoming: "is-incoming"
+};
+
+export function EditSpotPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { getSpot, saveDraft, removeDraft, draftIds } = useCatalog();
+
+  const [form, setForm] = useState<Spot>(() => (id ? getSpot(id) : undefined) ?? blankSpot());
+  const [autoId, setAutoId] = useState(!id);
+  const [issues, setIssues] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+  const [importText, setImportText] = useState("");
+
+  useEffect(() => {
+    const spot = id ? getSpot(id) : undefined;
+    if (spot) {
+      setForm(spot);
+      setAutoId(false);
+    } else {
+      setForm(blankSpot());
+      setAutoId(true);
+    }
+    setIssues([]);
+    setMessage("");
+    setImportText("");
+  }, [id]);
+
+  const validation = useMemo(() => {
+    const result = spotSchema.safeParse(form);
+    if (!result.success) {
+      return { ok: false, issues: issueList(result.error) };
+    }
+    const references = referenceIssues(result.data);
+    return { ok: references.length === 0, issues: references };
+  }, [form]);
+
+  const preview = useMemo(() => JSON.stringify(form, null, 2), [form]);
+  const isDraft = draftIds.has(form.id);
+  const isNew = !id;
+  const editingBundled = !isNew && !isDraft;
+
+  function update<K extends keyof Spot>(key: K, value: Spot[K]) {
+    setForm((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function updateName(value: string) {
+    setForm((previous) => ({
+      ...previous,
+      name: value,
+      id: autoId ? slugify(value) : previous.id
+    }));
+  }
+
+  function toggle(key: ListKey, value: string) {
+    setForm((previous) => {
+      const current = previous[key];
+      const next = current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value];
+      return { ...previous, [key]: next };
+    });
+  }
+
+  function setMobLevel(key: "min" | "max", raw: string) {
+    setForm((previous) => ({
+      ...previous,
+      mobLevels: { ...previous.mobLevels, [key]: raw.trim() === "" ? 0 : Number(raw) }
+    }));
+  }
+
+  function setRecommended(key: "solo" | "group", raw: string) {
+    setForm((previous) => ({
+      ...previous,
+      recommendedLevels: {
+        ...previous.recommendedLevels,
+        [key]: raw.trim() === "" ? null : Number(raw)
+      }
+    }));
+  }
+
+  function saveDraftEntry() {
+    const result = spotSchema.safeParse(form);
+    if (!result.success) {
+      setIssues(issueList(result.error));
+      setMessage("");
+      return;
+    }
+    const references = referenceIssues(result.data);
+    if (references.length) {
+      setIssues(references);
+      setMessage("");
+      return;
+    }
+    saveDraft(result.data);
+    setIssues([]);
+    setMessage("Draft saved. Export it when you are ready to publish.");
+    navigate(`/editor/${result.data.id}`, { replace: true });
+  }
+
+  function exportEntry() {
+    const result = spotSchema.safeParse(form);
+    if (!result.success) {
+      setIssues(issueList(result.error));
+      setMessage("Fix the validation issues before exporting.");
+      return;
+    }
+    const filename = `${result.data.id || "grindspot"}.json`;
+    downloadJson(filename, result.data);
+    setMessage(`Exported ${filename}.`);
+  }
+
+  async function copyJson() {
+    const success = await copyText(preview);
+    setMessage(success ? "JSON copied to clipboard." : "Clipboard access was blocked.");
+  }
+
+  function loadJson(text: string) {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      const result = spotSchema.safeParse(parsed);
+      if (!result.success) {
+        setIssues(issueList(result.error));
+        setMessage("The imported entry failed validation.");
+        return;
+      }
+      const references = referenceIssues(result.data);
+      if (references.length) {
+        setIssues(references);
+        setMessage("The imported entry uses unknown ids.");
+        return;
+      }
+      setForm(result.data);
+      setAutoId(false);
+      setIssues([]);
+      setMessage("Entry imported. Review it, then save a draft or export.");
+    } catch {
+      setMessage("That text is not valid JSON.");
+    }
+  }
+
+  async function readFile(file: File | undefined) {
+    if (!file) return;
+    const text = await file.text();
+    setImportText(text);
+    loadJson(text);
+  }
+
+  function deleteDraftEntry() {
+    const confirmed = window.confirm(`Remove the local draft for ${form.name || form.id}?`);
+    if (confirmed) {
+      removeDraft(form.id);
+      navigate("/editor");
+    }
+  }
+
+  return (
+    <div className="page">
+      <div className="crumbs">
+        <Link to="/editor">Editor</Link>
+        <span>/</span>
+        <span>{isNew ? "New spot" : form.name || "Untitled"}</span>
+      </div>
+
+      <header className="editor-head">
+        <div>
+          <span className="eyebrow">Editor</span>
+          <h1>{isNew ? "New grindspot" : form.name || "Untitled spot"}</h1>
+        </div>
+        <div className="editor-head-actions">
+          {!isNew && (
+            <Link className="btn btn-ghost" to={`/spots/${form.id}`}>
+              View
+            </Link>
+          )}
+          <button type="button" className="btn btn-primary" onClick={saveDraftEntry}>
+            Save draft
+          </button>
+        </div>
+      </header>
+
+      {editingBundled && (
+        <p className="section-note editor-bundled-note">
+          Editing a bundled spot. Saving creates a local draft that overrides it in this browser
+          until you export the file and commit it.
+        </p>
+      )}
+
+      {message && (
+        <div className="notice" role="status">
+          {message}
+        </div>
+      )}
+
+      {issues.length > 0 && (
+        <div className="panel issues-panel">
+          <h2>Fix these issues</h2>
+          <ul>
+            {issues.map((issue) => (
+              <li key={issue}>{issue}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="editor-grid">
+        <div className="editor-form">
+          <details className="panel import-panel">
+            <summary>Import a JSON entry</summary>
+            <div className="import-body">
+              <label className="field">
+                <span className="field-label">Paste an entry</span>
+                <textarea
+                  rows={8}
+                  value={importText}
+                  onChange={(event) => setImportText(event.target.value)}
+                  placeholder='{ "id": "wolf-caves", "name": "Wolf Caves" }'
+                />
+              </label>
+              <div className="import-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => loadJson(importText)}
+                  disabled={!importText.trim()}
+                >
+                  Load JSON
+                </button>
+                <label className="btn btn-ghost btn-sm file-button">
+                  Choose file
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={(event) => {
+                      void readFile(event.target.files?.[0]);
+                      event.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <section className="section form-section">
+            <h2>Identity</h2>
+            <div className="panel form-panel">
+              <div className="form-grid">
+                <Field label="Name">
+                  <input
+                    value={form.name}
+                    onChange={(event) => updateName(event.target.value)}
+                    placeholder="Wolf Caves"
+                  />
+                </Field>
+                <Field label="Id" hint="Used in the shared link. Lowercase letters, numbers and dashes.">
+                  <div className="inline-input">
+                    <input
+                      value={form.id}
+                      onChange={(event) => {
+                        setAutoId(false);
+                        update("id", event.target.value);
+                      }}
+                      placeholder="wolf-caves"
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => {
+                        setAutoId(true);
+                        setForm((previous) => ({ ...previous, id: slugify(previous.name) }));
+                      }}
+                    >
+                      From name
+                    </button>
+                  </div>
+                </Field>
+                <Field
+                  label="Icon file"
+                  hint="Drop the image into public/icons/spots and enter its filename."
+                >
+                  <input
+                    value={form.icon ?? ""}
+                    onChange={(event) => update("icon", event.target.value)}
+                    placeholder="wolf-caves.png"
+                  />
+                </Field>
+                <Field label="Location">
+                  <input
+                    value={form.location ?? ""}
+                    onChange={(event) => update("location", event.target.value)}
+                    placeholder="Kur Mountains"
+                  />
+                </Field>
+              </div>
+            </div>
+          </section>
+
+          <section className="section form-section">
+            <h2>Classification</h2>
+            <div className="panel form-panel">
+              <ChipField
+                label="Tags"
+                hint="Pick every label that applies. A spot can be both group content and soloable."
+                options={tags}
+                selected={form.tags}
+                onToggle={(value) => toggle("tags", value)}
+              />
+              <ChipField
+                label="Mob types"
+                options={mobTypes}
+                selected={form.mobTypes}
+                onToggle={(value) => toggle("mobTypes", value)}
+              />
+              <ChipField
+                label="Notable rewards"
+                options={rewards}
+                selected={form.rewards}
+                onToggle={(value) => toggle("rewards", value)}
+              />
+            </div>
+          </section>
+
+          <section className="section form-section">
+            <h2>Levels</h2>
+            <div className="panel form-panel">
+              <div className="form-grid form-grid-4">
+                <Field label="Mob level min">
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={form.mobLevels.min}
+                    onChange={(event) => setMobLevel("min", event.target.value)}
+                  />
+                </Field>
+                <Field label="Mob level max">
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={form.mobLevels.max}
+                    onChange={(event) => setMobLevel("max", event.target.value)}
+                  />
+                </Field>
+                <Field label="Group recommended">
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={form.recommendedLevels.group ?? ""}
+                    onChange={(event) => setRecommended("group", event.target.value)}
+                    placeholder="None"
+                  />
+                </Field>
+                <Field label="Solo recommended">
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={form.recommendedLevels.solo ?? ""}
+                    onChange={(event) => setRecommended("solo", event.target.value)}
+                    placeholder="None"
+                  />
+                </Field>
+              </div>
+              <p className="field-hint">
+                Leave a recommended level empty when the spot is not suitable for that play style.
+              </p>
+            </div>
+          </section>
+
+          <section className="section form-section">
+            <h2>Preparation and inventory</h2>
+            <div className="panel form-panel">
+              <div className="form-grid">
+                <Field label="Preparation preset">
+                  <select
+                    value={form.preparation}
+                    onChange={(event) => update("preparation", event.target.value)}
+                  >
+                    {preparation.presets.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Inventory preset">
+                  <select
+                    value={form.inventory}
+                    onChange={(event) => update("inventory", event.target.value)}
+                  >
+                    {inventory.presets.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.name} · {preset.slots ?? 0}+ slots
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field
+                label="Extra preparations"
+                hint="Anything the standard tier does not cover."
+              >
+                <textarea
+                  rows={3}
+                  value={form.extraPreparation ?? ""}
+                  onChange={(event) => update("extraPreparation", event.target.value)}
+                  placeholder="Cold weather gear, fear breaks, extra cures"
+                />
+              </Field>
+            </div>
+          </section>
+
+          <section className="section form-section">
+            <h2>Damage profile</h2>
+            <div className="panel form-panel">
+              <ElementPicker
+                label="Weak to"
+                hint="Green. Damage types mobs take extra damage from."
+                tone="weak"
+                selected={form.weakness}
+                onToggle={(value) => toggle("weakness", value)}
+              />
+              <ElementPicker
+                label="Resistant to"
+                hint="Red. Damage types mobs shrug off."
+                tone="resist"
+                selected={form.resistance}
+                onToggle={(value) => toggle("resistance", value)}
+              />
+              <ElementPicker
+                label="Incoming damage"
+                hint="Damage types the mobs deal to the group."
+                tone="incoming"
+                selected={form.incoming}
+                onToggle={(value) => toggle("incoming", value)}
+              />
+            </div>
+          </section>
+
+          <section className="section form-section">
+            <h2>Description</h2>
+            <div className="panel form-panel">
+              <Field label="What should a visitor know before they go?">
+                <textarea
+                  rows={6}
+                  value={form.description}
+                  onChange={(event) => update("description", event.target.value)}
+                  placeholder="Layout, patrols, the tricky pull, and what makes the spot worth farming."
+                />
+              </Field>
+            </div>
+          </section>
+
+          {isDraft && (
+            <section className="section form-section">
+              <h2>Draft</h2>
+              <div className="panel form-panel">
+                <p className="section-note">
+                  This entry is stored in this browser and overrides any bundled spot with the same
+                  id.
+                </p>
+                <button type="button" className="btn btn-danger" onClick={deleteDraftEntry}>
+                  Delete local draft
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside className="editor-preview">
+          <div className="panel json-panel">
+            <div className="json-head">
+              <h2>JSON preview</h2>
+              <span className={`status-pill ${validation.ok ? "is-ok" : "is-bad"}`}>
+                {validation.ok
+                  ? "Valid"
+                  : `${validation.issues.length} issue${validation.issues.length === 1 ? "" : "s"}`}
+              </span>
+            </div>
+            <pre>{preview}</pre>
+            {!validation.ok && (
+              <ul className="preview-issues">
+                {validation.issues.slice(0, 5).map((issue) => (
+                  <li key={issue}>{issue}</li>
+                ))}
+              </ul>
+            )}
+            <div className="json-actions">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyJson()}>
+                Copy JSON
+              </button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={exportEntry}>
+                Export file
+              </button>
+            </div>
+          </div>
+
+          <div className="panel hint-panel">
+            <h3>Publishing</h3>
+            <p>
+              Export the file, then commit it to <code>src/data/spots/</code> and rebuild the site.
+              Entries are validated against the shared schema on import.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      {children}
+      {hint && <span className="field-hint">{hint}</span>}
+    </label>
+  );
+}
+
+function ChipField({
+  label,
+  hint,
+  options,
+  selected,
+  onToggle
+}: {
+  label: string;
+  hint?: string;
+  options: { id: string; label: string; tone?: Tone }[];
+  selected: string[];
+  onToggle: (value: string) => void;
+}) {
+  return (
+    <div className="filter-group">
+      <h3>{label}</h3>
+      {hint && <p className="field-hint">{hint}</p>}
+      <div className="chip-wrap">
+        {options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            className="chip-toggle"
+            aria-pressed={selected.includes(option.id)}
+            onClick={() => onToggle(option.id)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ElementPicker({
+  label,
+  hint,
+  tone,
+  selected,
+  onToggle
+}: {
+  label: string;
+  hint: string;
+  tone: ElementTone;
+  selected: string[];
+  onToggle: (value: string) => void;
+}) {
+  return (
+    <div className={`element-picker ${elementToneClass[tone]}`}>
+      <h3>{label}</h3>
+      <p className="field-hint">{hint}</p>
+      <div className="element-pick-grid">
+        {elements.map((element) => (
+          <button
+            key={element.id}
+            type="button"
+            className="chip-toggle element-toggle"
+            aria-pressed={selected.includes(element.id)}
+            onClick={() => onToggle(element.id)}
+          >
+            <ElementIcon id={element.id} size={20} />
+            {element.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,248 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ElementChip } from "../components/ElementChip";
+import { SpotIcon } from "../components/SpotIcon";
+import { TagChip } from "../components/TagChip";
+import {
+  elementGroups,
+  elements,
+  inventoryById,
+  mobTypeById,
+  preparationById,
+  rewardById
+} from "../lib/config";
+import { useCatalog } from "../lib/drafts";
+import { copyText, levelRange } from "../lib/utils";
+
+export function SpotDetailPage() {
+  const { id } = useParams();
+  const { getSpot, draftIds, removeDraft } = useCatalog();
+  const [copied, setCopied] = useState(false);
+
+  const spot = id ? getSpot(id) : undefined;
+
+  if (!spot) {
+    return (
+      <div className="page">
+        <div className="empty-state panel">
+          <h1>Spot not found</h1>
+          <p>This grindspot does not exist, or its draft was removed.</p>
+          <Link className="btn btn-primary" to="/">
+            Back to spots
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const isDraft = draftIds.has(spot.id);
+  const preparation = preparationById.get(spot.preparation);
+  const inventory = inventoryById.get(spot.inventory);
+
+  const share = async () => {
+    const success = await copyText(window.location.href);
+    setCopied(success);
+    if (success) {
+      window.setTimeout(() => setCopied(false), 2200);
+    }
+  };
+
+  const deleteDraft = () => {
+    const confirmed = window.confirm(`Remove the local draft for ${spot.name}?`);
+    if (confirmed) {
+      removeDraft(spot.id);
+    }
+  };
+
+  return (
+    <div className="page">
+      <div className="crumbs">
+        <Link to="/">Spots</Link>
+        <span>/</span>
+        <span>{spot.name}</span>
+      </div>
+
+      <header className="spot-hero">
+        <SpotIcon spot={spot} size="lg" />
+        <div className="spot-hero-body">
+          <div className="spot-hero-top">
+            <div>
+              <h1>{spot.name}</h1>
+              {spot.location && <p className="spot-hero-location">{spot.location}</p>}
+            </div>
+            <div className="spot-hero-actions">
+              <button type="button" className="btn btn-ghost" onClick={share}>
+                {copied ? "Link copied" : "Share"}
+              </button>
+              <Link className="btn btn-ghost" to={`/editor/${spot.id}`}>
+                Edit
+              </Link>
+            </div>
+          </div>
+
+          <div className="tag-row">
+            {spot.tags.map((tag) => (
+              <TagChip key={tag} id={tag} />
+            ))}
+            {isDraft && <span className="draft-badge">Draft</span>}
+          </div>
+
+          <div className="stat-strip">
+            <div className="stat">
+              <span className="stat-label">Mobs</span>
+              <strong>{levelRange(spot.mobLevels.min, spot.mobLevels.max)}</strong>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Group at</span>
+              <strong>
+                {spot.recommendedLevels.group != null ? `${spot.recommendedLevels.group}+` : "—"}
+              </strong>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Solo at</span>
+              <strong>
+                {spot.recommendedLevels.solo != null ? `${spot.recommendedLevels.solo}+` : "Not advised"}
+              </strong>
+            </div>
+            <div className="stat stat-wide">
+              <span className="stat-label">Mobs</span>
+              <span className="stat-value">
+                {spot.mobTypes.map((type) => mobTypeById.get(type)?.label ?? type).join(" · ") ||
+                  "Not recorded"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="spot-layout">
+        <div className="spot-main">
+          <section className="section">
+            <div className="section-head">
+              <h2>Damage profile</h2>
+              <div className="legend">
+                <span className="legend-item">
+                  <span className="legend-swatch is-weak">+</span> Weak, bring it
+                </span>
+                <span className="legend-item">
+                  <span className="legend-swatch is-resist">&#8722;</span> Resistant, avoid
+                </span>
+              </div>
+            </div>
+            <div className="panel">
+              {elementGroups.map((group) => (
+                <div key={group} className="element-group">
+                  <h3>{group}</h3>
+                  <div className="element-grid">
+                    {elements
+                      .filter((element) => element.group === group)
+                      .map((element) => (
+                        <ElementChip
+                          key={element.id}
+                          id={element.id}
+                          state={
+                            spot.weakness.includes(element.id)
+                              ? "weak"
+                              : spot.resistance.includes(element.id)
+                                ? "resist"
+                                : "neutral"
+                          }
+                        />
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="section">
+            <h2>Incoming damage</h2>
+            <div className="panel">
+              <p className="section-note">
+                Mobs here deal these damage types. Build resistances and consumables around them.
+              </p>
+              {spot.incoming.length > 0 ? (
+                <div className="element-grid">
+                  {spot.incoming.map((element) => (
+                    <ElementChip key={element} id={element} state="incoming" />
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">No notable incoming damage recorded yet.</p>
+              )}
+            </div>
+          </section>
+
+          <section className="section">
+            <h2>Description</h2>
+            <div className="panel prose">{spot.description}</div>
+          </section>
+        </div>
+
+        <aside className="spot-side">
+          <section className="section section-tight">
+            <h2>Preparation</h2>
+            {preparation ? (
+              <Link className="preset-card" to={`/preparation/${preparation.id}`}>
+                <span className="preset-eyebrow">Preparation tier</span>
+                <span className="preset-name">{preparation.name}</span>
+                <span className="preset-summary">{preparation.summary}</span>
+                <span className="preset-link-text">View the full list &rarr;</span>
+              </Link>
+            ) : (
+              <p className="muted">No preparation preset recorded.</p>
+            )}
+            {spot.extraPreparation && (
+              <div className="extra-block">
+                <h3>Extra preparations</h3>
+                <p>{spot.extraPreparation}</p>
+              </div>
+            )}
+          </section>
+
+          <section className="section section-tight">
+            <h2>Inventory</h2>
+            {inventory ? (
+              <Link className="preset-card" to={`/inventory/${inventory.id}`}>
+                <span className="preset-eyebrow">Inventory tier</span>
+                <span className="preset-name">{inventory.name}</span>
+                {inventory.slots != null && (
+                  <span className="slot-badge">{inventory.slots}+ slots</span>
+                )}
+                <span className="preset-summary">{inventory.summary}</span>
+                <span className="preset-link-text">View the full list &rarr;</span>
+              </Link>
+            ) : (
+              <p className="muted">No inventory preset recorded.</p>
+            )}
+          </section>
+
+          <section className="section section-tight">
+            <h2>Notable rewards</h2>
+            <div className="panel">
+              {spot.rewards.length > 0 ? (
+                <div className="chip-wrap">
+                  {spot.rewards.map((reward) => (
+                    <span key={reward} className="reward-chip">
+                      {rewardById.get(reward)?.label ?? reward}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">No rewards recorded yet.</p>
+              )}
+            </div>
+          </section>
+
+          {isDraft && (
+            <section className="section section-tight">
+              <button type="button" className="btn btn-danger btn-block" onClick={deleteDraft}>
+                Delete local draft
+              </button>
+            </section>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

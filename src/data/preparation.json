@@ -1,0 +1,28 @@
+{
+  "id": "preparation",
+  "title": "Preparation",
+  "description": "Standard consumable and skill loadouts, from a light farm to a full dungeon run.",
+  "presets": [
+    {
+      "id": "light",
+      "name": "Light",
+      "summary": "Enough to survive a short farm or a low-risk solo circuit.",
+      "extends": null,
+      "items": ["Food", "Snack", "Diamonds", "Revive skill", "Cure disease"]
+    },
+    {
+      "id": "medium",
+      "name": "Medium",
+      "summary": "Built for longer sessions, dungeons and small groups.",
+      "extends": "light",
+      "items": ["Meditation", "1-2 potions", "1 alcohol"]
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy",
+      "summary": "Full group dungeon preparation with room for wipes and long fights.",
+      "extends": "medium",
+      "items": ["WOPs", "Flower", "3+ potions", "2+ alcohol", "Soberize"]
+    }
+  ]
+}

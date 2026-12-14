@@ -1,0 +1,9 @@
+[
+  { "id": "xp", "label": "Experience" },
+  { "id": "loot", "label": "Loot" },
+  { "id": "skins", "label": "Skins" },
+  { "id": "coin", "label": "Coin" },
+  { "id": "recipes", "label": "Recipes" },
+  { "id": "favor", "label": "Favor" },
+  { "id": "rare-drops", "label": "Rare Drops" }
+]

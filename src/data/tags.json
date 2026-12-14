@@ -1,0 +1,8 @@
+[
+  { "id": "dungeon", "label": "Dungeon", "tone": "violet" },
+  { "id": "open-world", "label": "Open World", "tone": "teal" },
+  { "id": "group-content", "label": "Group Content", "tone": "amber" },
+  { "id": "soloable", "label": "Soloable", "tone": "green" },
+  { "id": "daily-quest", "label": "Daily Quest", "tone": "blue" },
+  { "id": "repeatable", "label": "Repeatable", "tone": "slate" }
+]

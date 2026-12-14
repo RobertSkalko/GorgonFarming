@@ -1,0 +1,6 @@
+[
+  { "id": "normal", "label": "Normal", "tone": "slate" },
+  { "id": "elite", "label": "Elite", "tone": "amber" },
+  { "id": "boss", "label": "Boss", "tone": "red" },
+  { "id": "rare", "label": "Rare Spawn", "tone": "violet" }
+]

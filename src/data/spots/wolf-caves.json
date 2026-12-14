@@ -1,0 +1,18 @@
+{
+  "id": "wolf-caves",
+  "name": "Wolf Caves",
+  "icon": "wolf-caves.png",
+  "location": "Kur Mountains",
+  "tags": ["dungeon", "group-content", "soloable", "daily-quest"],
+  "mobLevels": { "min": 40, "max": 50 },
+  "recommendedLevels": { "group": 40, "solo": 60 },
+  "mobTypes": ["normal", "elite", "boss"],
+  "preparation": "medium",
+  "extraPreparation": "Cold weather gear, a fear break and something for disease.",
+  "inventory": "medium",
+  "rewards": ["loot", "xp", "skins"],
+  "description": "A dungeon in the Kur Mountains built around packs of wolves and their kin. The entrance is friendly enough, but the deeper caves stack elites and patrols that punish a group that splits up. Solo players can work the outer tunnels at a much higher level than the group recommendation.",
+  "weakness": ["fire", "slashing"],
+  "resistance": ["cold"],
+  "incoming": ["cold", "slashing", "crushing"]
+}

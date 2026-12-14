@@ -1,0 +1,18 @@
+{
+  "id": "myconian-cave",
+  "name": "Myconian Cave",
+  "icon": "myconian-cave.png",
+  "location": "Serbule",
+  "tags": ["dungeon", "group-content", "daily-quest"],
+  "mobLevels": { "min": 25, "max": 35 },
+  "recommendedLevels": { "group": 30, "solo": null },
+  "mobTypes": ["elite", "boss"],
+  "preparation": "medium",
+  "extraPreparation": "Poison resistance and a reliable cure for the spore stacks.",
+  "inventory": "medium",
+  "rewards": ["loot", "xp", "recipes", "favor"],
+  "description": "A damp cavern network ruled by fungoids and their myconian handlers. Spore clouds and ranged psychic attacks make clean pulls matter more than raw damage. Groups should bring a plan for the boss room, where the adds arrive in waves.",
+  "weakness": ["fire", "slashing"],
+  "resistance": ["poison"],
+  "incoming": ["poison", "nature", "psychic"]
+}

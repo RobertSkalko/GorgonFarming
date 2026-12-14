@@ -1,0 +1,31 @@
+{
+  "id": "inventory",
+  "title": "Inventory",
+  "description": "Bag space and hauling tools, sized for the length of the run.",
+  "presets": [
+    {
+      "id": "light",
+      "name": "Light",
+      "summary": "Quick trips and short solo sessions.",
+      "extends": null,
+      "slots": 50,
+      "items": []
+    },
+    {
+      "id": "medium",
+      "name": "Medium",
+      "summary": "Longer sessions where the bag fills before the run ends.",
+      "extends": "light",
+      "slots": 100,
+      "items": ["Empty saddlebag", "Mystic Saddlebag recipe"]
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy",
+      "summary": "Dungeon clears and group farming with a full haul.",
+      "extends": "medium",
+      "slots": 200,
+      "items": ["Storage crates", "Dimensional folders"]
+    }
+  ]
+}

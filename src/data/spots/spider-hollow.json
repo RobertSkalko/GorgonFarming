@@ -1,0 +1,18 @@
+{
+  "id": "spider-hollow",
+  "name": "Spider Hollow",
+  "icon": "spider-hollow.png",
+  "location": "Serbule Hills",
+  "tags": ["open-world", "soloable", "daily-quest"],
+  "mobLevels": { "min": 15, "max": 25 },
+  "recommendedLevels": { "group": null, "solo": 20 },
+  "mobTypes": ["normal", "elite"],
+  "preparation": "light",
+  "extraPreparation": "An antidote for poison stacks if you plan to stay for the whole loop.",
+  "inventory": "light",
+  "rewards": ["loot", "xp", "skins"],
+  "description": "A shallow web-choked hollow that makes a comfortable first daily route. Spiders come in small clusters and telegraph their poison bites, so a patient solo player can clear the loop without much downtime. The elite broodmother near the back is the only real gear check.",
+  "weakness": ["fire", "crushing"],
+  "resistance": ["poison"],
+  "incoming": ["poison", "piercing", "acid"]
+}

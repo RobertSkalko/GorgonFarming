@@ -1,0 +1,86 @@
+[
+  {
+    "id": "slashing",
+    "name": "Slashing",
+    "group": "Physical",
+    "icon": "slashing.png",
+    "note": "Sword and Knife Fighting abilities. Canines, felines and rodents tend to use slashing attacks."
+  },
+  {
+    "id": "piercing",
+    "name": "Piercing",
+    "group": "Physical",
+    "icon": "piercing.png",
+    "note": "Archery, Staff and Knife Fighting abilities. Rakshasa and some dinosaurs use piercing attacks."
+  },
+  {
+    "id": "crushing",
+    "name": "Crushing",
+    "group": "Physical",
+    "icon": "crushing.png",
+    "note": "Staff, Hammer, Unarmed and Cow abilities. Canines, giants and ruminants tend to deal crushing damage."
+  },
+  {
+    "id": "fire",
+    "name": "Fire",
+    "group": "Elemental",
+    "icon": "fire.png",
+    "note": "Fire Magic and Priest abilities. Elementals, crone-kin and mage humanoids use fire attacks."
+  },
+  {
+    "id": "cold",
+    "name": "Cold",
+    "group": "Elemental",
+    "icon": "cold.png",
+    "note": "Ice Magic and Fire Magic abilities. Fungoids and elementals tend to use cold attacks."
+  },
+  {
+    "id": "electricity",
+    "name": "Electricity",
+    "group": "Elemental",
+    "icon": "electricity.png",
+    "note": "Hammer, Mentalism, Necromancy and Warden abilities. Dinosaurs and elementals sometimes use electricity."
+  },
+  {
+    "id": "trauma",
+    "name": "Trauma",
+    "group": "Internal",
+    "icon": "trauma.png",
+    "note": "Sword, Bard and Psychology abilities. Plants and arthropods tend to use trauma attacks."
+  },
+  {
+    "id": "poison",
+    "name": "Poison",
+    "group": "Internal",
+    "icon": "poison.png",
+    "note": "Battle Chemistry, Druid, Spider and Knife Fighting abilities. Aberrations, arthropods and plants use poison."
+  },
+  {
+    "id": "psychic",
+    "name": "Psychic",
+    "group": "Internal",
+    "icon": "psychic.png",
+    "note": "Psychology, Priest and Mentalism abilities. Arthropods tend to use psychic attacks."
+  },
+  {
+    "id": "acid",
+    "name": "Acid",
+    "group": "Esoteric",
+    "icon": "acid.png",
+    "note": "Battle Chemistry and Spider abilities. Fungoids, arthropods, fish, snails and aberrations use acid."
+  },
+  {
+    "id": "nature",
+    "name": "Nature",
+    "group": "Esoteric",
+    "icon": "nature.png",
+    "note": "Druid, Bard, Cow, Battle Chemistry and Giant Bat abilities. Plants and elementals use nature attacks."
+  },
+  {
+    "id": "darkness",
+    "name": "Darkness",
+    "group": "Esoteric",
+    "icon": "darkness.png",
+    "note": "Necromancy, Vampirism and Spirit Fox abilities. Crone-kin and incorporeal creatures use darkness attacks."
+  }
+]
