@@ -13,6 +13,51 @@ export const levelRangeSchema = z
     path: ["max"]
   });
 
+export const spellKindSchema = z.enum(["damage", "heal", "buff", "debuff", "utility"]);
+
+export const monsterSpellSchema = z
+  .object({
+    name: z.string().min(1, "A spell name is required"),
+    kind: spellKindSchema,
+    element: z.string().nullable().optional()
+  })
+  .strict()
+  .superRefine((spell, context) => {
+    if (spell.kind === "damage" && !spell.element) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Damage spells need an element",
+        path: ["element"]
+      });
+    }
+  });
+
+export const monsterSchema = z
+  .object({
+    id: z
+      .string()
+      .min(1, "A monster id is required")
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and single dashes"),
+    name: z.string().min(1, "A monster name is required"),
+    level: z.number().int().min(1).max(100).nullable().default(null),
+    resists: z.array(z.string()).default([]),
+    weakness: z.array(z.string()).default([]),
+    spells: z.array(monsterSpellSchema).default([])
+  })
+  .strict();
+
+export const monsterLibraryEntrySchema = monsterSchema.extend({
+  area: z.string().min(1),
+  levelMin: z.number().int().min(1).max(100).nullable(),
+  levelMax: z.number().int().min(1).max(100).nullable(),
+  mobType: z.string().nullable()
+});
+
+export type Monster = z.infer<typeof monsterSchema>;
+export type MonsterLibraryEntry = z.infer<typeof monsterLibraryEntrySchema>;
+export type MonsterSpell = z.infer<typeof monsterSpellSchema>;
+export type SpellKind = z.infer<typeof spellKindSchema>;
+
 export const spotSchema = z
   .object({
     id: z
@@ -35,6 +80,7 @@ export const spotSchema = z
     extraPreparation: optionalText,
     inventory: z.string().min(1, "Choose an inventory preset"),
     rewards: z.array(z.string()).default([]),
+    monsters: z.array(monsterSchema).default([]),
     description: z.string().min(1, "A description is required"),
     weakness: z.array(z.string()).default([]),
     resistance: z.array(z.string()).default([]),
@@ -58,6 +104,7 @@ export function blankSpot(): Spot {
     extraPreparation: "",
     inventory: "light",
     rewards: [],
+    monsters: [],
     description: "",
     weakness: [],
     resistance: [],

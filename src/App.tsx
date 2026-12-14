@@ -79,6 +79,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-inner">
           <p>Unofficial fan project. Project: Gorgon and its assets belong to Elder Game.</p>
+          <p>Monster and ability data includes portions copyright Elder Game, LLC.</p>
           <p>
             Spot data lives in <code>src/data/spots</code> as plain JSON.
           </p>

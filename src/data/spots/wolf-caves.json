@@ -12,7 +12,38 @@
   "inventory": "medium",
   "rewards": ["loot", "xp", "skins"],
   "description": "A dungeon in the Kur Mountains built around packs of wolves and their kin. The entrance is friendly enough, but the deeper caves stack elites and patrols that punish a group that splits up. Solo players can work the outer tunnels at a much higher level than the group recommendation.",
-  "weakness": ["fire", "slashing"],
-  "resistance": ["cold"],
-  "incoming": ["cold", "slashing", "crushing"]
+  "weakness": ["slashing", "fire", "trauma", "poison", "darkness"],
+  "resistance": ["cold", "electricity"],
+  "incoming": ["crushing", "piercing", "slashing", "electricity"],
+  "monsters": [
+    {
+      "id": "wolf-cave-bloodthirsty-werewolf",
+      "name": "Bloodthirsty Werewolf",
+      "level": 45,
+      "resists": ["slashing", "cold", "electricity"],
+      "weakness": ["poison", "trauma"],
+      "spells": [
+        { "name": "Bite", "kind": "damage", "element": "crushing" },
+        { "name": "Howl", "kind": "heal", "element": null },
+        { "name": "Pack Attack", "kind": "damage", "element": "crushing" },
+        { "name": "Pouncing Rake", "kind": "damage", "element": "slashing" },
+        { "name": "Angry", "kind": "buff", "element": null }
+      ]
+    },
+    {
+      "id": "wolf-cave-blue-drakeworm",
+      "name": "Blue Drakeworm",
+      "level": 45,
+      "resists": ["cold", "electricity"],
+      "weakness": ["slashing", "fire", "darkness"],
+      "spells": [
+        { "name": "Bite", "kind": "damage", "element": "piercing" },
+        { "name": "Escape", "kind": "utility", "element": null },
+        { "name": "Enraged Bite", "kind": "damage", "element": "piercing" },
+        { "name": "Smack", "kind": "damage", "element": "crushing" },
+        { "name": "Electricity Spit", "kind": "damage", "element": "electricity" },
+        { "name": "Angry", "kind": "buff", "element": null }
+      ]
+    }
+  ]
 }

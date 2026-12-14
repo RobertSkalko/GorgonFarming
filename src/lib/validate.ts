@@ -24,6 +24,22 @@ export function referenceIssues(spot: Spot): string[] {
   unknownIds(spot.resistance, elementById, "Resistance");
   unknownIds(spot.incoming, elementById, "Incoming damage");
 
+  const monsterIds = new Set<string>();
+  for (const monster of spot.monsters) {
+    const label = `Monster ${monster.name || monster.id}`;
+    if (monsterIds.has(monster.id)) {
+      issues.push(`Monsters: duplicate id "${monster.id}"`);
+    }
+    monsterIds.add(monster.id);
+    unknownIds(monster.weakness, elementById, `${label} weakness`);
+    unknownIds(monster.resists, elementById, `${label} resists`);
+    for (const spell of monster.spells) {
+      if (spell.element && !elementById.has(spell.element)) {
+        issues.push(`${label} spell "${spell.name}": unknown element "${spell.element}"`);
+      }
+    }
+  }
+
   if (!preparationById.has(spot.preparation)) {
     issues.push(`Preparation: unknown preset "${spot.preparation}"`);
   }

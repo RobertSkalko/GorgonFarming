@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ElementChip } from "../components/ElementChip";
 import { ElementIcon } from "../components/ElementIcon";
+import { MonsterEditor } from "../components/MonsterEditor";
 import {
   elements,
   inventory,
@@ -11,9 +13,27 @@ import {
   type Tone
 } from "../lib/config";
 import { useCatalog } from "../lib/drafts";
-import { blankSpot, issueList, spotSchema, type Spot } from "../lib/schema";
+import {
+  blankMonster,
+  suggestProfile,
+  toSpotMonster,
+  uniqueMonsterId,
+  type MonsterSuggestions
+} from "../lib/monsterProfile";
+import {
+  blankSpot,
+  issueList,
+  spotSchema,
+  type Monster,
+  type MonsterLibraryEntry,
+  type Spot
+} from "../lib/schema";
 import { copyText, downloadJson, slugify } from "../lib/utils";
 import { referenceIssues } from "../lib/validate";
+
+const MonsterLibrary = lazy(() =>
+  import("../components/MonsterLibrary").then((module) => ({ default: module.MonsterLibrary }))
+);
 
 type ListKey = "tags" | "mobTypes" | "rewards" | "weakness" | "resistance" | "incoming";
 type ElementTone = "weak" | "resist" | "incoming";
@@ -34,6 +54,8 @@ export function EditSpotPage() {
   const [issues, setIssues] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [importText, setImportText] = useState("");
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [suggestions, setSuggestions] = useState<MonsterSuggestions | null>(null);
 
   useEffect(() => {
     const spot = id ? getSpot(id) : undefined;
@@ -47,6 +69,8 @@ export function EditSpotPage() {
     setIssues([]);
     setMessage("");
     setImportText("");
+    setLibraryOpen(false);
+    setSuggestions(null);
   }, [id]);
 
   const validation = useMemo(() => {
@@ -102,6 +126,65 @@ export function EditSpotPage() {
     }));
   }
 
+  function updateMonster(index: number, monster: Monster) {
+    setSuggestions(null);
+    setForm((previous) => ({
+      ...previous,
+      monsters: previous.monsters.map((current, position) =>
+        position === index ? monster : current
+      )
+    }));
+  }
+
+  function removeMonster(index: number) {
+    setSuggestions(null);
+    setForm((previous) => ({
+      ...previous,
+      monsters: previous.monsters.filter((_, position) => position !== index)
+    }));
+  }
+
+  function addLibraryMonster(entry: MonsterLibraryEntry) {
+    setSuggestions(null);
+    setForm((previous) => {
+      if (previous.monsters.some((monster) => monster.id === entry.id)) return previous;
+      return { ...previous, monsters: [...previous.monsters, toSpotMonster(entry)] };
+    });
+  }
+
+  function addBlankMonster() {
+    setSuggestions(null);
+    setForm((previous) => {
+      const monster = blankMonster(Math.min(100, Math.max(1, previous.mobLevels.max || 1)));
+      monster.id = uniqueMonsterId(
+        `${monster.name} ${previous.monsters.length + 1}`,
+        previous.monsters
+      );
+      return { ...previous, monsters: [...previous.monsters, monster] };
+    });
+  }
+
+  function applySuggestions() {
+    const result = suggestProfile(form.monsters);
+    setSuggestions(result);
+    if (!result.weakness.length && !result.resistance.length && !result.incoming.length) {
+      setMessage("No elemental data found for these monsters yet. Add spells, weaknesses or resists first.");
+      return;
+    }
+    setForm((previous) => ({
+      ...previous,
+      weakness: result.weakness,
+      resistance: result.resistance,
+      incoming: result.incoming
+    }));
+    setIssues([]);
+    setMessage(
+      `Suggested damage profile from ${result.monsterCount} ${
+        result.monsterCount === 1 ? "monster" : "monsters"
+      }. Review it before saving.`
+    );
+  }
+
   function saveDraftEntry() {
     const result = spotSchema.safeParse(form);
     if (!result.success) {
@@ -155,6 +238,7 @@ export function EditSpotPage() {
       }
       setForm(result.data);
       setAutoId(false);
+      setSuggestions(null);
       setIssues([]);
       setMessage("Entry imported. Review it, then save a draft or export.");
     } catch {
@@ -436,7 +520,65 @@ export function EditSpotPage() {
           </section>
 
           <section className="section form-section">
-            <h2>Damage profile</h2>
+            <div className="section-head">
+              <h2>Monsters</h2>
+              <div className="section-actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setLibraryOpen(true)}
+                >
+                  Browse library
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={addBlankMonster}>
+                  Add custom
+                </button>
+              </div>
+            </div>
+            <div className="panel form-panel">
+              {form.monsters.length > 0 ? (
+                <div className="monster-editor-list">
+                  {form.monsters.map((monster, index) => (
+                    <MonsterEditor
+                      key={`${monster.id}-${index}`}
+                      monster={monster}
+                      index={index}
+                      onChange={(next) => updateMonster(index, next)}
+                      onRemove={() => removeMonster(index)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">
+                  No monsters yet. Browse the library to pull in a full damage profile, or add a
+                  custom one.
+                </p>
+              )}
+              <p className="field-hint">
+                Add the monsters you expect to fight. The damage profile below can then suggest
+                weaknesses, resistances and incoming damage from their spells.
+              </p>
+            </div>
+          </section>
+
+          <section className="section form-section">
+            <div className="section-head">
+              <h2>Damage profile</h2>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={applySuggestions}
+                disabled={form.monsters.length === 0}
+                title={
+                  form.monsters.length === 0
+                    ? "Add monsters first"
+                    : "Calculate suggestions from the monsters above"
+                }
+              >
+                Suggest from monsters
+              </button>
+            </div>
+            {suggestions && <SuggestionPanel suggestions={suggestions} />}
             <div className="panel form-panel">
               <ElementPicker
                 label="Weak to"
@@ -529,6 +671,87 @@ export function EditSpotPage() {
           </div>
         </aside>
       </div>
+
+      {libraryOpen && (
+        <Suspense
+          fallback={
+            <div className="modal-backdrop">
+              <div className="modal loading-modal">Loading monster library...</div>
+            </div>
+          }
+        >
+          <MonsterLibrary
+            open
+            monsters={form.monsters}
+            onAdd={addLibraryMonster}
+            onClose={() => setLibraryOpen(false)}
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+function SuggestionPanel({ suggestions }: { suggestions: MonsterSuggestions }) {
+  const hasData =
+    suggestions.weakness.length + suggestions.resistance.length + suggestions.incoming.length > 0;
+
+  return (
+    <div className="panel suggestion-panel">
+      <div className="suggestion-head">
+        <strong>
+          Suggested from {suggestions.monsterCount}{" "}
+          {suggestions.monsterCount === 1 ? "monster" : "monsters"}
+        </strong>
+        <span>
+          {suggestions.damageSpellCount} damaging{" "}
+          {suggestions.damageSpellCount === 1 ? "spell" : "spells"}
+        </span>
+      </div>
+      {hasData ? (
+        <div className="suggestion-grid">
+          <SuggestionGroup label="Weak to" tone="weak" ids={suggestions.weakness} />
+          <SuggestionGroup label="Resist" tone="resist" ids={suggestions.resistance} />
+          <SuggestionGroup label="Incoming" tone="incoming" ids={suggestions.incoming} />
+        </div>
+      ) : (
+        <p className="field-hint">No elemental data was found for these monsters.</p>
+      )}
+      {suggestions.conflicts.length > 0 && (
+        <div className="suggestion-conflicts">
+          <span>Mixed data</span>
+          <ul>
+            {suggestions.conflicts.map((conflict) => (
+              <li key={conflict}>{conflict}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SuggestionGroup({
+  label,
+  tone,
+  ids
+}: {
+  label: string;
+  tone: "weak" | "resist" | "incoming";
+  ids: string[];
+}) {
+  return (
+    <div className={`suggestion-group is-${tone}`}>
+      <span className="suggestion-label">{label}</span>
+      {ids.length > 0 ? (
+        <div className="chip-wrap">
+          {ids.map((id) => (
+            <ElementChip key={id} id={id} state={tone} />
+          ))}
+        </div>
+      ) : (
+        <span className="muted">None</span>
+      )}
     </div>
   );
 }
