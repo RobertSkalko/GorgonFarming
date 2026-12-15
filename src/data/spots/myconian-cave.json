@@ -7,6 +7,7 @@
   "mobLevels": { "min": 25, "max": 35 },
   "recommendedLevels": { "group": 30, "solo": null },
   "mobTypes": ["elite", "boss"],
+  "availability": { "always": true, "restrictions": "" },
   "preparation": "medium",
   "extraPreparation": "Poison resistance and a reliable cure for the spore stacks.",
   "inventory": "medium",

@@ -32,7 +32,7 @@ export const monsterSpellSchema = z
     }
   });
 
-export const monsterSchema = z
+const monsterBaseSchema = z
   .object({
     id: z
       .string()
@@ -46,7 +46,11 @@ export const monsterSchema = z
   })
   .strict();
 
-export const monsterLibraryEntrySchema = monsterSchema.extend({
+export const monsterSchema = monsterBaseSchema.extend({
+  count: z.number().int().min(1, "Count must be at least 1").max(9999).default(1)
+});
+
+export const monsterLibraryEntrySchema = monsterBaseSchema.extend({
   area: z.string().min(1),
   levelMin: z.number().int().min(1).max(100).nullable(),
   levelMax: z.number().int().min(1).max(100).nullable(),
@@ -57,6 +61,22 @@ export type Monster = z.infer<typeof monsterSchema>;
 export type MonsterLibraryEntry = z.infer<typeof monsterLibraryEntrySchema>;
 export type MonsterSpell = z.infer<typeof monsterSpellSchema>;
 export type SpellKind = z.infer<typeof spellKindSchema>;
+
+export const availabilitySchema = z
+  .object({
+    always: z.boolean().default(true),
+    restrictions: z.string().default("")
+  })
+  .strict()
+  .superRefine((availability, context) => {
+    if (!availability.always && !availability.restrictions.trim()) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Describe the availability restrictions",
+        path: ["restrictions"]
+      });
+    }
+  });
 
 export const spotSchema = z
   .object({
@@ -76,6 +96,7 @@ export const spotSchema = z
       })
       .strict(),
     mobTypes: z.array(z.string()).default([]),
+    availability: availabilitySchema.default({ always: true, restrictions: "" }),
     preparation: z.string().min(1, "Choose a preparation preset"),
     extraPreparation: optionalText,
     inventory: z.string().min(1, "Choose an inventory preset"),
@@ -100,6 +121,7 @@ export function blankSpot(): Spot {
     mobLevels: { min: 1, max: 5 },
     recommendedLevels: { solo: null, group: null },
     mobTypes: [],
+    availability: { always: true, restrictions: "" },
     preparation: "light",
     extraPreparation: "",
     inventory: "light",

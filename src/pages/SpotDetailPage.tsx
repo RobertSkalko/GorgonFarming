@@ -119,6 +119,29 @@ export function SpotDetailPage() {
       <div className="spot-layout">
         <div className="spot-main">
           <section className="section">
+            <h2>Description</h2>
+            <div className="panel prose">{spot.description}</div>
+          </section>
+
+          <section className="section">
+            <h2>Availability</h2>
+            <div className="panel availability-panel">
+              <span
+                className={`availability-badge ${
+                  spot.availability.always ? "is-always" : "is-limited"
+                }`}
+              >
+                {spot.availability.always ? "Always available" : "Limited availability"}
+              </span>
+              <p>
+                {spot.availability.always
+                  ? "No access restrictions. This spot can be farmed whenever it is reached."
+                  : spot.availability.restrictions || "No restriction details recorded yet."}
+              </p>
+            </div>
+          </section>
+
+          <section className="section">
             <div className="section-head">
               <h2>Damage profile</h2>
               <div className="legend">
@@ -184,67 +207,75 @@ export function SpotDetailPage() {
             {spot.monsters.length > 0 ? (
               <div className="monster-detail-list">
                 {spot.monsters.map((monster) => (
-                  <article key={monster.id} className="panel monster-detail">
-                    <div className="monster-detail-head">
-                      <div>
-                        <h3>{monster.name}</h3>
+                  <details key={monster.id} className="panel monster-detail">
+                    <summary>
+                      <span className="monster-detail-identity">
+                        <span className="monster-detail-name">{monster.name}</span>
                         <span className="monster-detail-level">
                           {monster.level != null ? `Level ${monster.level}` : "Level unknown"}
                         </span>
-                      </div>
-                      {monster.spells.length > 0 && (
+                      </span>
+                    </summary>
+                    <div className="monster-detail-body">
+                      <div className="monster-detail-meta">
                         <span className="monster-detail-count">
-                          {monster.spells.length} {monster.spells.length === 1 ? "spell" : "spells"}
+                          {monster.count} in this spot
                         </span>
-                      )}
+                        {monster.spells.length > 0 && (
+                          <span className="monster-detail-count">
+                            {monster.spells.length}{" "}
+                            {monster.spells.length === 1 ? "spell" : "spells"}
+                          </span>
+                        )}
+                      </div>
+                      <div className="monster-detail-grid">
+                        <div className="monster-detail-block">
+                          <h4>Weak to</h4>
+                          {monster.weakness.length > 0 ? (
+                            <div className="monster-chip-row">
+                              {monster.weakness.map((element) => (
+                                <ElementChip key={element} id={element} state="weak" />
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="muted">Nothing recorded.</p>
+                          )}
+                        </div>
+                        <div className="monster-detail-block">
+                          <h4>Resists</h4>
+                          {monster.resists.length > 0 ? (
+                            <div className="monster-chip-row">
+                              {monster.resists.map((element) => (
+                                <ElementChip key={element} id={element} state="resist" />
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="muted">Nothing recorded.</p>
+                          )}
+                        </div>
+                        <div className="monster-detail-block monster-detail-spells">
+                          <h4>Spells</h4>
+                          {monster.spells.length > 0 ? (
+                            <ul className="spell-detail-list">
+                              {monster.spells.map((spell, index) => (
+                                <li key={`${spell.name}-${index}`} className="spell-detail">
+                                  <span className={`spell-kind is-${spell.kind}`}>
+                                    {spellKindLabels[spell.kind]}
+                                  </span>
+                                  <span className="spell-detail-name">{spell.name}</span>
+                                  {spell.element && (
+                                    <ElementChip id={spell.element} state="plain" />
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="muted">No spells recorded.</p>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="monster-detail-grid">
-                      <div className="monster-detail-block">
-                        <h4>Weak to</h4>
-                        {monster.weakness.length > 0 ? (
-                          <div className="monster-chip-row">
-                            {monster.weakness.map((element) => (
-                              <ElementChip key={element} id={element} state="weak" />
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="muted">Nothing recorded.</p>
-                        )}
-                      </div>
-                      <div className="monster-detail-block">
-                        <h4>Resists</h4>
-                        {monster.resists.length > 0 ? (
-                          <div className="monster-chip-row">
-                            {monster.resists.map((element) => (
-                              <ElementChip key={element} id={element} state="resist" />
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="muted">Nothing recorded.</p>
-                        )}
-                      </div>
-                      <div className="monster-detail-block monster-detail-spells">
-                        <h4>Spells</h4>
-                        {monster.spells.length > 0 ? (
-                          <ul className="spell-detail-list">
-                            {monster.spells.map((spell, index) => (
-                              <li key={`${spell.name}-${index}`} className="spell-detail">
-                                <span className={`spell-kind is-${spell.kind}`}>
-                                  {spellKindLabels[spell.kind]}
-                                </span>
-                                <span className="spell-detail-name">{spell.name}</span>
-                                {spell.element && (
-                                  <ElementChip id={spell.element} state="plain" />
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="muted">No spells recorded.</p>
-                        )}
-                      </div>
-                    </div>
-                  </article>
+                  </details>
                 ))}
               </div>
             ) : (
@@ -254,10 +285,6 @@ export function SpotDetailPage() {
             )}
           </section>
 
-          <section className="section">
-            <h2>Description</h2>
-            <div className="panel prose">{spot.description}</div>
-          </section>
         </div>
 
         <aside className="spot-side">

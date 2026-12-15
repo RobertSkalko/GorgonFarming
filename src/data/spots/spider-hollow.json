@@ -7,6 +7,7 @@
   "mobLevels": { "min": 15, "max": 25 },
   "recommendedLevels": { "group": null, "solo": 20 },
   "mobTypes": ["normal", "elite"],
+  "availability": { "always": true, "restrictions": "" },
   "preparation": "light",
   "extraPreparation": "An antidote for poison stacks if you plan to stay for the whole loop.",
   "inventory": "light",

@@ -10,11 +10,13 @@ export function MonsterLibrary({
   open,
   monsters,
   onAdd,
+  onAddMany,
   onClose
 }: {
   open: boolean;
   monsters: Monster[];
   onAdd: (entry: MonsterLibraryEntry) => void;
+  onAddMany: (entries: MonsterLibraryEntry[]) => void;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
@@ -83,6 +85,8 @@ export function MonsterLibrary({
 
   const added = new Set(monsters.map((monster) => monster.id));
   const visible = filtered.slice(0, limit);
+  const areaEntries = area ? monsterLibrary.filter((entry) => entry.area === area) : [];
+  const areaPending = areaEntries.filter((entry) => !added.has(entry.id));
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
@@ -142,6 +146,32 @@ export function MonsterLibrary({
           {filtered.length} {filtered.length === 1 ? "monster" : "monsters"}
           {visible.length < filtered.length ? ` · showing ${visible.length}` : ""}
         </p>
+
+        {area && (
+          <div className="library-bulk">
+            <div className="library-bulk-text">
+              <strong>{area}</strong>
+              <span>
+                {areaEntries.length} {areaEntries.length === 1 ? "monster" : "monsters"} in this
+                area · {areaPending.length === 0 ? "all added" : `${areaPending.length} not added`} ·
+                count 1 each
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={areaPending.length === 0}
+              title="Adds every monster in this area at count 1"
+              onClick={() => onAddMany(areaPending)}
+            >
+              {areaPending.length === 0
+                ? "All added"
+                : areaPending.length === areaEntries.length
+                  ? `Add all ${areaPending.length}`
+                  : `Add ${areaPending.length} remaining`}
+            </button>
+          </div>
+        )}
 
         <div className="library-list">
           {visible.map((entry) => (

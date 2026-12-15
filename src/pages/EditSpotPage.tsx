@@ -4,6 +4,7 @@ import { ElementChip } from "../components/ElementChip";
 import { ElementIcon } from "../components/ElementIcon";
 import { MonsterEditor } from "../components/MonsterEditor";
 import {
+  elementById,
   elements,
   inventory,
   mobTypes,
@@ -14,10 +15,12 @@ import {
 } from "../lib/config";
 import { useCatalog } from "../lib/drafts";
 import {
+  SIGNIFICANCE_FRACTION,
   blankMonster,
   suggestProfile,
   toSpotMonster,
   uniqueMonsterId,
+  type ElementWeight,
   type MonsterSuggestions
 } from "../lib/monsterProfile";
 import {
@@ -126,6 +129,13 @@ export function EditSpotPage() {
     }));
   }
 
+  function setAvailability(patch: Partial<Spot["availability"]>) {
+    setForm((previous) => ({
+      ...previous,
+      availability: { ...previous.availability, ...patch }
+    }));
+  }
+
   function updateMonster(index: number, monster: Monster) {
     setSuggestions(null);
     setForm((previous) => ({
@@ -149,6 +159,18 @@ export function EditSpotPage() {
     setForm((previous) => {
       if (previous.monsters.some((monster) => monster.id === entry.id)) return previous;
       return { ...previous, monsters: [...previous.monsters, toSpotMonster(entry)] };
+    });
+  }
+
+  function addLibraryMonsters(entries: MonsterLibraryEntry[]) {
+    setSuggestions(null);
+    setForm((previous) => {
+      const existing = new Set(previous.monsters.map((monster) => monster.id));
+      const additions = entries
+        .filter((entry) => !existing.has(entry.id))
+        .map((entry) => toSpotMonster(entry));
+      if (additions.length === 0) return previous;
+      return { ...previous, monsters: [...previous.monsters, ...additions] };
     });
   }
 
@@ -428,6 +450,38 @@ export function EditSpotPage() {
           </section>
 
           <section className="section form-section">
+            <h2>Availability</h2>
+            <div className="panel form-panel">
+              <label className="availability-toggle">
+                <input
+                  type="checkbox"
+                  checked={form.availability.always}
+                  onChange={(event) => setAvailability({ always: event.target.checked })}
+                />
+                <span>
+                  <strong>Always available</strong>
+                  <span className="field-hint">
+                    Turn this off for event-only, seasonal, quest-gated or otherwise limited spots.
+                  </span>
+                </span>
+              </label>
+              {!form.availability.always && (
+                <Field
+                  label="Restrictions"
+                  hint="When can players access this spot, and what do they need?"
+                >
+                  <textarea
+                    rows={3}
+                    value={form.availability.restrictions}
+                    onChange={(event) => setAvailability({ restrictions: event.target.value })}
+                    placeholder="Only during the winter event. Requires the ... quest."
+                  />
+                </Field>
+              )}
+            </div>
+          </section>
+
+          <section className="section form-section">
             <h2>Levels</h2>
             <div className="panel form-panel">
               <div className="form-grid form-grid-4">
@@ -684,6 +738,7 @@ export function EditSpotPage() {
             open
             monsters={form.monsters}
             onAdd={addLibraryMonster}
+            onAddMany={addLibraryMonsters}
             onClose={() => setLibraryOpen(false)}
           />
         </Suspense>
@@ -709,11 +764,32 @@ function SuggestionPanel({ suggestions }: { suggestions: MonsterSuggestions }) {
         </span>
       </div>
       {hasData ? (
-        <div className="suggestion-grid">
-          <SuggestionGroup label="Weak to" tone="weak" ids={suggestions.weakness} />
-          <SuggestionGroup label="Resist" tone="resist" ids={suggestions.resistance} />
-          <SuggestionGroup label="Incoming" tone="incoming" ids={suggestions.incoming} />
-        </div>
+        <>
+          <div className="suggestion-grid">
+            <SuggestionGroup
+              label="Weak to"
+              tone="weak"
+              ids={suggestions.weakness}
+              counts={suggestions.weaknessCounts}
+            />
+            <SuggestionGroup
+              label="Resist"
+              tone="resist"
+              ids={suggestions.resistance}
+              counts={suggestions.resistanceCounts}
+            />
+            <SuggestionGroup
+              label="Incoming"
+              tone="incoming"
+              ids={suggestions.incoming}
+              counts={suggestions.incomingCounts}
+            />
+          </div>
+          <p className="suggestion-note">
+            Weighted by monster counts. Signals below {SIGNIFICANCE_FRACTION * 100}% of the
+            strongest are listed as minor and left out of the applied profile.
+          </p>
+        </>
       ) : (
         <p className="field-hint">No elemental data was found for these monsters.</p>
       )}
@@ -734,23 +810,51 @@ function SuggestionPanel({ suggestions }: { suggestions: MonsterSuggestions }) {
 function SuggestionGroup({
   label,
   tone,
-  ids
+  ids,
+  counts
 }: {
   label: string;
   tone: "weak" | "resist" | "incoming";
   ids: string[];
+  counts: ElementWeight[];
 }) {
+  const applied = counts.filter((entry) => ids.includes(entry.id));
+  const minor = counts.filter((entry) => !ids.includes(entry.id));
+
   return (
     <div className={`suggestion-group is-${tone}`}>
       <span className="suggestion-label">{label}</span>
-      {ids.length > 0 ? (
+      {applied.length > 0 ? (
         <div className="chip-wrap">
-          {ids.map((id) => (
-            <ElementChip key={id} id={id} state={tone} />
+          {applied.map((entry) => (
+            <span
+              key={entry.id}
+              className="suggestion-chip"
+              title={`Weighted by ${entry.weight} ${
+                entry.weight === 1 ? "monster" : "monsters"
+              }`}
+            >
+              <ElementChip id={entry.id} state={tone} />
+              <span className="suggestion-weight">&times;{entry.weight}</span>
+            </span>
           ))}
         </div>
       ) : (
         <span className="muted">None</span>
+      )}
+      {minor.length > 0 && (
+        <div className="suggestion-minor">
+          <span className="suggestion-minor-label">Minor</span>
+          <span className="suggestion-minor-list">
+            {minor.map((entry) => (
+              <span key={entry.id} className="suggestion-minor-item">
+                <ElementIcon id={entry.id} size={14} />
+                {elementById.get(entry.id)?.name ?? entry.id}
+                <span>&times;{entry.weight}</span>
+              </span>
+            ))}
+          </span>
+        </div>
       )}
     </div>
   );

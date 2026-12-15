@@ -3,47 +3,761 @@
   "name": "Wolf Caves",
   "icon": "wolf-caves.png",
   "location": "Kur Mountains",
-  "tags": ["dungeon", "group-content", "soloable", "daily-quest"],
-  "mobLevels": { "min": 40, "max": 50 },
-  "recommendedLevels": { "group": 40, "solo": 60 },
-  "mobTypes": ["normal", "elite", "boss"],
+  "tags": [
+    "dungeon",
+    "group-content",
+    "soloable",
+    "daily-quest"
+  ],
+  "mobLevels": {
+    "min": 40,
+    "max": 50
+  },
+  "recommendedLevels": {
+    "solo": 60,
+    "group": 40
+  },
+  "mobTypes": [
+    "normal",
+    "elite",
+    "boss"
+  ],
+  "availability": {
+    "always": true,
+    "restrictions": ""
+  },
   "preparation": "medium",
   "extraPreparation": "Cold weather gear, a fear break and something for disease.",
   "inventory": "medium",
-  "rewards": ["loot", "xp", "skins"],
-  "description": "A dungeon in the Kur Mountains built around packs of wolves and their kin. The entrance is friendly enough, but the deeper caves stack elites and patrols that punish a group that splits up. Solo players can work the outer tunnels at a much higher level than the group recommendation.",
-  "weakness": ["slashing", "fire", "trauma", "poison", "darkness"],
-  "resistance": ["cold", "electricity"],
-  "incoming": ["crushing", "piercing", "slashing", "electricity"],
+  "rewards": [
+    "loot",
+    "xp",
+    "skins"
+  ],
   "monsters": [
+    {
+      "id": "wolf-cave-acclimated-mantis",
+      "name": "Acclimated Mantis",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "psychic",
+        "nature",
+        "poison",
+        "trauma"
+      ],
+      "weakness": [
+        "cold"
+      ],
+      "spells": [
+        {
+          "name": "Mantis Blast",
+          "kind": "damage",
+          "element": "psychic"
+        },
+        {
+          "name": "Mantis Swipe",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Bodily Resistance",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
     {
       "id": "wolf-cave-bloodthirsty-werewolf",
       "name": "Bloodthirsty Werewolf",
       "level": 45,
-      "resists": ["slashing", "cold", "electricity"],
-      "weakness": ["poison", "trauma"],
+      "count": 15,
+      "resists": [
+        "slashing",
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
       "spells": [
-        { "name": "Bite", "kind": "damage", "element": "crushing" },
-        { "name": "Howl", "kind": "heal", "element": null },
-        { "name": "Pack Attack", "kind": "damage", "element": "crushing" },
-        { "name": "Pouncing Rake", "kind": "damage", "element": "slashing" },
-        { "name": "Angry", "kind": "buff", "element": null }
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Howl",
+          "kind": "heal",
+          "element": null
+        },
+        {
+          "name": "Pack Attack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pouncing Rake",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        }
       ]
     },
     {
       "id": "wolf-cave-blue-drakeworm",
       "name": "Blue Drakeworm",
       "level": 45,
-      "resists": ["cold", "electricity"],
-      "weakness": ["slashing", "fire", "darkness"],
+      "count": 1,
+      "resists": [
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "slashing",
+        "fire",
+        "darkness"
+      ],
       "spells": [
-        { "name": "Bite", "kind": "damage", "element": "piercing" },
-        { "name": "Escape", "kind": "utility", "element": null },
-        { "name": "Enraged Bite", "kind": "damage", "element": "piercing" },
-        { "name": "Smack", "kind": "damage", "element": "crushing" },
-        { "name": "Electricity Spit", "kind": "damage", "element": "electricity" },
-        { "name": "Angry", "kind": "buff", "element": null }
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Escape",
+          "kind": "utility",
+          "element": null
+        },
+        {
+          "name": "Enraged Bite",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Smack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Electricity Spit",
+          "kind": "damage",
+          "element": "electricity"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-completely-normal-fox",
+      "name": "Completely Normal Fox",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "crushing",
+        "slashing",
+        "piercing",
+        "poison",
+        "trauma"
+      ],
+      "weakness": [
+        "fire",
+        "cold",
+        "psychic",
+        "nature",
+        "electricity"
+      ],
+      "spells": []
+    },
+    {
+      "id": "wolf-cave-crazed-alpha",
+      "name": "Crazed Alpha",
+      "level": 45,
+      "count": 15,
+      "resists": [
+        "slashing",
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Howl",
+          "kind": "heal",
+          "element": null
+        },
+        {
+          "name": "Pack Attack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pouncing Rake",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-deinonychus",
+      "name": "Deinonychus",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "psychic",
+        "poison"
+      ],
+      "weakness": [
+        "crushing",
+        "cold",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Dinobite",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Dinoslash",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Dinowhap",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-impregnesnail",
+      "name": "Impregnesnail",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "acid",
+        "fire",
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "cold",
+        "electricity"
+      ],
+      "spells": [
+        {
+          "name": "Snail Rage",
+          "kind": "damage",
+          "element": "nature"
+        },
+        {
+          "name": "Snail Strike",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Elemental Resistance",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-injector-beast",
+      "name": "Injector Beast",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "crushing",
+        "slashing",
+        "psychic"
+      ],
+      "weakness": [
+        "piercing",
+        "fire",
+        "cold"
+      ],
+      "spells": [
+        {
+          "name": "Injector Bug Bite",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Injector Bug Inject",
+          "kind": "damage",
+          "element": "poison"
+        },
+        {
+          "name": "Injector Bug Inject 2",
+          "kind": "damage",
+          "element": "poison"
+        },
+        {
+          "name": "Wariness",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-insane-archer",
+      "name": "Insane Archer",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "fire",
+        "cold"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        },
+        {
+          "name": "Arrow",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Arrrrrow",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Mega-Arrow",
+          "kind": "damage",
+          "element": "piercing"
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-insane-matriarch",
+      "name": "Insane Matriarch",
+      "level": 45,
+      "count": 15,
+      "resists": [
+        "slashing",
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Bleddyn Howl",
+          "kind": "heal",
+          "element": null
+        },
+        {
+          "name": "Pack Attack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pouncing Rake",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-insatiable-werewolf",
+      "name": "Insatiable Werewolf",
+      "level": 45,
+      "count": 15,
+      "resists": [
+        "slashing",
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Howl",
+          "kind": "heal",
+          "element": null
+        },
+        {
+          "name": "Pack Attack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pouncing Rake",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-karnag-the-imaginary-wolf",
+      "name": "Karnag The Imaginary Wolf",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pack Attack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pouncing Rake",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        },
+        {
+          "name": "Werewolf Summon Opener",
+          "kind": "utility",
+          "element": null
+        },
+        {
+          "name": "Werewolf Summon Rage",
+          "kind": "utility",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-lunatic-archer",
+      "name": "Lunatic Archer",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "fire",
+        "cold"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        },
+        {
+          "name": "Arrow",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Arrrrrow",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Mega-Arrow",
+          "kind": "damage",
+          "element": "piercing"
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-lycanthrope-illusionist",
+      "name": "Lycanthrope Illusionist",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "psychic",
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pack Attack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pouncing Rake",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        },
+        {
+          "name": "Werewolf Summon Opener",
+          "kind": "utility",
+          "element": null
+        },
+        {
+          "name": "Werewolf Summon Rage",
+          "kind": "utility",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-red-drakeworm",
+      "name": "Red Drakeworm",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "electricity",
+        "fire"
+      ],
+      "weakness": [
+        "piercing",
+        "cold",
+        "darkness"
+      ],
+      "spells": [
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Escape",
+          "kind": "utility",
+          "element": null
+        },
+        {
+          "name": "Enraged Bite",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Smack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Fire Spit",
+          "kind": "damage",
+          "element": "fire"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-scion-of-norala",
+      "name": "Scion of Norala",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "cold",
+        "electricity"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Bite",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Bleddyn Howl",
+          "kind": "heal",
+          "element": null
+        },
+        {
+          "name": "Pack Attack",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Pouncing Rake",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Angry",
+          "kind": "buff",
+          "element": null
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-timothy-elerimon",
+      "name": "Timothy Elerimon",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "fire",
+        "cold"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Npc Blocking Stance",
+          "kind": "utility",
+          "element": null
+        },
+        {
+          "name": "Npc Double Hit Curse",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Npc Headcracker",
+          "kind": "damage",
+          "element": "crushing"
+        },
+        {
+          "name": "Npc Smash",
+          "kind": "damage",
+          "element": "crushing"
+        }
+      ]
+    },
+    {
+      "id": "wolf-cave-wolfen-berserker",
+      "name": "Wolfen Berserker",
+      "level": 45,
+      "count": 1,
+      "resists": [
+        "slashing",
+        "fire",
+        "cold"
+      ],
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "spells": [
+        {
+          "name": "Wariness",
+          "kind": "buff",
+          "element": null
+        },
+        {
+          "name": "Sword Swoosh",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Sword Smash",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Stunning Sword",
+          "kind": "damage",
+          "element": "slashing"
+        }
       ]
     }
+  ],
+  "description": "A dungeon in the Kur Mountains built around packs of wolves and their kin. The entrance is friendly enough, but the deeper caves stack elites and patrols that punish a group that splits up. Solo players can work the outer tunnels at a much higher level than the group recommendation.",
+  "weakness": [
+    "trauma",
+    "poison"
+  ],
+  "resistance": [
+    "slashing",
+    "cold",
+    "electricity"
+  ],
+  "incoming": [
+    "slashing",
+    "crushing"
   ]
 }

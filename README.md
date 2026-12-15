@@ -40,6 +40,7 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
   "mobLevels": { "min": 40, "max": 50 },
   "recommendedLevels": { "group": 40, "solo": 60 },
   "mobTypes": ["normal", "elite", "boss"],
+  "availability": { "always": true, "restrictions": "" },
   "preparation": "medium",
   "extraPreparation": "Cold weather gear, a fear break and something for disease.",
   "inventory": "medium",
@@ -61,6 +62,7 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
 | `mobLevels` | `min` and `max` level of the mobs. |
 | `recommendedLevels` | `solo` and/or `group`; use `null` or omit when not suitable. |
 | `mobTypes` | Any of the ids in `src/data/mobTypes.json`. |
+| `availability` | `always` plus optional `restrictions` text for event-only, seasonal or quest-gated spots. |
 | `preparation` | Id from `src/data/preparation.json`. |
 | `extraPreparation` | Free text for anything the tier does not cover. |
 | `inventory` | Id from `src/data/inventory.json`. |
@@ -73,6 +75,8 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
 
 Damage type ids come from `src/data/elements.json`: `slashing`, `piercing`, `crushing`, `fire`, `cold`, `electricity`, `trauma`, `poison`, `psychic`, `acid`, `nature`, `darkness`.
 
+Spots default to always available. Turn that off in the editor and describe the restriction, such as an event window, season, quest prerequisite or access key.
+
 The six bundled spots are sample content and are meant to be replaced with real entries.
 
 ## Monsters
@@ -84,6 +88,7 @@ Each spot can list the monsters you expect to fight. A monster records its own l
   "id": "wolf-cave-bloodthirsty-werewolf",
   "name": "Bloodthirsty Werewolf",
   "level": 45,
+  "count": 6,
   "resists": ["slashing", "cold", "electricity"],
   "weakness": ["poison", "trauma"],
   "spells": [
@@ -98,6 +103,7 @@ Each spot can list the monsters you expect to fight. A monster records its own l
 | `id` | Stable slug, unique within the spot. |
 | `name` | Display name. |
 | `level` | Exact level when known, otherwise `null`. |
+| `count` | How many of this monster the spot contains. Defaults to `1`. |
 | `resists` | Damage type ids the monster resists. |
 | `weakness` | Damage type ids the monster is weak to. |
 | `spells` | `name`, `kind` and optional `element`. |
@@ -106,7 +112,9 @@ Spell kinds are `damage`, `heal`, `buff`, `debuff` and `utility`. Damaging spell
 
 ### Monster library
 
-The editor's **Browse library** button opens the bundled monster library in `src/data/monsters.json`. Search by name, area, spell or element, filter by area and monster type, then add a result straight into the spot. Library entries come from the official Project: Gorgon wiki (`Category:Creatures by Area`) and the game's `ai.json` / `abilities.json` data, and are matched by the `AIP:` template on each wiki page.
+The editor's **Browse library** button opens the bundled monster library in `src/data/monsters.json`. Search by name, area, spell or element, filter by area and monster type, then add a result straight into the spot. Selecting an area also reveals an **Add all** button that pulls in every monster from that area at count `1`.
+
+Library entries come from the official Project: Gorgon wiki (`Category:Creatures by Area`) and the game's `ai.json` / `abilities.json` data, and are matched by the `AIP:` template on each wiki page. The public CDN does not expose spawn counts, so counts are entered manually on each monster.
 
 Regenerate the library with:
 
@@ -118,7 +126,7 @@ The wiki does not publish an exact level for every monster, so library levels ar
 
 ### Damage profile suggestions
 
-**Suggest from monsters** sums the listed monsters: elements they are weak to become the spot's weakness list, elements they resist become the resistance list, and damaging spell elements become the incoming damage list. Mixed signals are called out in the suggestion panel before anything is saved.
+**Suggest from monsters** weights every monster by its `count`. Elements they are weak to become the spot's weakness list, elements they resist become the resistance list, and damaging spell elements become the incoming damage list. Weights are compared against the strongest signal for that list; anything below 25% of it is shown as minor and left out of the applied profile. Mixed signals are called out before anything is saved.
 
 ## Editor and drafts
 

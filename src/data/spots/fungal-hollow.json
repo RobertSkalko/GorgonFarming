@@ -7,6 +7,7 @@
   "mobLevels": { "min": 35, "max": 45 },
   "recommendedLevels": { "group": 35, "solo": 45 },
   "mobTypes": ["normal", "elite"],
+  "availability": { "always": true, "restrictions": "" },
   "preparation": "medium",
   "extraPreparation": "Acid resistance and a disease cure for the longer loops.",
   "inventory": "medium",

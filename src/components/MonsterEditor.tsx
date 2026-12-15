@@ -91,6 +91,21 @@ export function MonsterEditor({
             placeholder="?"
           />
         </label>
+        <label className="monster-level-field monster-count-field">
+          <span>Count</span>
+          <input
+            type="number"
+            min={1}
+            max={9999}
+            value={monster.count}
+            onChange={(event) =>
+              update(
+                "count",
+                Math.max(1, Math.min(9999, Math.trunc(Number(event.target.value) || 1)))
+              )
+            }
+          />
+        </label>
         <button
           type="button"
           className="btn btn-danger btn-sm"
