@@ -1,0 +1,258 @@
+{
+  "id": "povus-woodcutting",
+  "name": "Povus Woodcutting",
+  "icon": "",
+  "location": "Povus",
+  "tags": [
+    "open-world",
+    "soloable",
+    "gathering"
+  ],
+  "mobLevels": {
+    "min": 70,
+    "max": 70
+  },
+  "recommendedLevels": {
+    "solo": 90,
+    "group": null
+  },
+  "mobTypes": [
+    "normal"
+  ],
+  "availability": {
+    "always": true,
+    "restrictions": ""
+  },
+  "skillRequirements": [
+    {
+      "skill": "foraging",
+      "level": 50
+    }
+  ],
+  "preparation": "light",
+  "extraPreparation": "Go to ilmari and get rage attacked by mummies, you want 3 distinct diseases and mummies are easiest to get those from. They are in north west ilmari desert. Un-equip your chest and helmet armors. You can ignore this if you don't need hardy maple",
+  "inventory": "light",
+  "requiredItems": [
+    {
+      "id": "item_13001",
+      "name": "Handsaw",
+      "iconId": 5094
+    }
+  ],
+  "suggestedItems": [
+    {
+      "id": "item_55520",
+      "name": "Rum's Chuggin' Mug",
+      "iconId": 5113
+    },
+    {
+      "id": "item_21857",
+      "name": "Rice Wine",
+      "iconId": 6766
+    },
+    {
+      "id": "item_21757",
+      "name": "Aged Dry Gin",
+      "iconId": 5722
+    },
+    {
+      "id": "item_1",
+      "name": "Empty Bottle",
+      "iconId": 5009
+    },
+    {
+      "id": "item_10638",
+      "name": "Lumberjack's Arrangement #8",
+      "iconId": 5611
+    }
+  ],
+  "rewards": [
+    "loot"
+  ],
+  "importantLoot": [
+    {
+      "id": "item_13104",
+      "name": "Spruce Wood",
+      "iconId": 5698
+    },
+    {
+      "id": "item_13154",
+      "name": "Perfect Spruce Wood",
+      "iconId": 5699
+    },
+    {
+      "id": "item_13102",
+      "name": "Maple Wood",
+      "iconId": 5140
+    },
+    {
+      "id": "item_13182",
+      "name": "Hardy Maple Wood",
+      "iconId": 6982
+    }
+  ],
+  "monsters": [
+    {
+      "id": "povus-ratkin-warrior",
+      "name": "Ratkin Warrior",
+      "level": 80,
+      "weakness": [
+        "fire",
+        "electricity"
+      ],
+      "veryWeakness": [],
+      "resists": [
+        "poison"
+      ],
+      "veryResists": [
+        "nature",
+        "trauma"
+      ],
+      "immune": [],
+      "spells": [
+        {
+          "name": "Ratkin Sword Finisher",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Ratkin Sword Pierce",
+          "kind": "damage",
+          "element": "piercing"
+        },
+        {
+          "name": "Ratkin Sword Slash",
+          "kind": "damage",
+          "element": "slashing"
+        },
+        {
+          "name": "Armor Buff",
+          "kind": "buff",
+          "element": null
+        }
+      ],
+      "count": 1
+    },
+    {
+      "id": "povus-ratkin-shaman-lord",
+      "name": "Ratkin Shaman Lord",
+      "level": 80,
+      "weakness": [
+        "fire",
+        "electricity"
+      ],
+      "veryWeakness": [],
+      "resists": [
+        "poison"
+      ],
+      "veryResists": [
+        "nature",
+        "trauma"
+      ],
+      "immune": [],
+      "spells": [
+        {
+          "name": "Darkness Bolt",
+          "kind": "damage",
+          "element": "darkness"
+        },
+        {
+          "name": "Death's Hold",
+          "kind": "damage",
+          "element": "darkness"
+        },
+        {
+          "name": "Life Steal",
+          "kind": "damage",
+          "element": "darkness"
+        },
+        {
+          "name": "Regeneration",
+          "kind": "buff",
+          "element": null
+        }
+      ],
+      "count": 1
+    },
+    {
+      "id": "povus-ratkin-shock-assistant",
+      "name": "Ratkin Shock Assistant",
+      "level": 80,
+      "weakness": [
+        "fire",
+        "electricity"
+      ],
+      "veryWeakness": [],
+      "resists": [
+        "poison"
+      ],
+      "veryResists": [
+        "nature",
+        "trauma"
+      ],
+      "immune": [],
+      "spells": [],
+      "count": 1
+    },
+    {
+      "id": "povus-ratkin-shaman",
+      "name": "Ratkin Shaman",
+      "level": 80,
+      "weakness": [
+        "fire",
+        "electricity"
+      ],
+      "veryWeakness": [],
+      "resists": [
+        "poison"
+      ],
+      "veryResists": [
+        "nature",
+        "trauma"
+      ],
+      "immune": [],
+      "spells": [
+        {
+          "name": "Darkness Bolt",
+          "kind": "damage",
+          "element": "darkness"
+        },
+        {
+          "name": "Death's Hold",
+          "kind": "damage",
+          "element": "darkness"
+        },
+        {
+          "name": "Life Steal",
+          "kind": "damage",
+          "element": "darkness"
+        },
+        {
+          "name": "Regeneration",
+          "kind": "buff",
+          "element": null
+        }
+      ],
+      "count": 1
+    }
+  ],
+  "description": "Soberize, drink your wines, use the flower arrangement and start woodcutting!\n\nTry to use a build that can function without: head, chest and mainhand slots. \nAH, priest, BC, archery, mentalism, psychology etc\n\nIf you end up getting spit by a kuvou, collect it\n\nTry to collect flowers and veggies too, as they share spawns with the trees.",
+  "weakness": [
+    "fire",
+    "electricity"
+  ],
+  "veryWeakness": [],
+  "resistance": [
+    "poison"
+  ],
+  "veryResistance": [
+    "trauma",
+    "nature"
+  ],
+  "immune": [],
+  "incoming": [
+    "darkness",
+    "slashing",
+    "piercing"
+  ]
+}
