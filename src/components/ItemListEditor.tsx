@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ItemRef } from "../lib/schema";
 import { slugify } from "../lib/utils";
 import { ItemIcon } from "./ItemIcon";
+import { ItemTip } from "./ItemTip";
 
 export function ItemListEditor({
   title,
@@ -52,11 +53,13 @@ export function ItemListEditor({
           <ul className="loot-editor-list">
             {items.map((item, index) => (
               <li key={item.id} className="loot-editor-row">
-                <ItemIcon iconId={item.iconId} name={item.name} size={34} />
-                <div className="loot-editor-info">
-                  <strong>{item.name}</strong>
-                  <span>{item.id}</span>
-                </div>
+                <ItemTip item={item}>
+                  <ItemIcon iconId={item.iconId} name={item.name} size={34} />
+                  <div className="loot-editor-info">
+                    <strong>{item.name}</strong>
+                    <span>{item.id}</span>
+                  </div>
+                </ItemTip>
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"

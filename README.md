@@ -152,11 +152,13 @@ The wiki does not publish an exact level for every monster, so library levels ar
 
 ### Item and skill catalogs
 
-The editor's **Browse items** button searches `src/data/items.json`, a catalog of over 11,000 Project: Gorgon items with `id`, `name` and `iconId`. Skill requirement rows use the full skill list in `src/data/skills.json`. Both files come from the public CDN (`skills.json` and `items.json`). Refresh them with:
+The editor's **Browse items** button searches `src/data/items.json`, a catalog of over 11,000 Project: Gorgon items with `id`, `name` and `iconId`. Skill requirement rows use the full skill list in `src/data/skills.json`. Hovering or focusing an item shows a tooltip with its description, effects, skill requirements, equipment slot, stack size, uses and value, sourced from `src/data/item-tooltips.json`. All three files come from the public CDN (`skills.json` and `items.json`). Refresh them with:
 
 ```bash
 npm run sync:reference
 ```
+
+Item tooltips use descriptions and plain-text effects from the CDN item data. Common equipment stat tokens such as `MAX_ARMOR` and `COMBAT_REFRESH_HEALTH_DELTA` are converted to readable lines; tokens without a readable mapping are omitted, and custom items are not in the catalog so they show no tooltip.
 
 The CDN exposes item icons at `https://cdn.projectgorgon.com/v492/icons/icon_{IconId}.png` (verified against the live CDN), so important loot can show real item art without bundling thousands of image files. If an icon fails to load, the page falls back to an initials badge.
 
@@ -181,7 +183,8 @@ Everything in `src/data` is plain JSON:
 - `elements.json` defines the damage types, their groups and icon files.
 - `tags.json`, `mobTypes.json` and `rewards.json` define the selectable labels.
 - `skills.json` lists selectable skills for skill requirements.
-- `items.json` is the searchable item catalog for important loot.
+- `items.json` is the searchable item catalog for item pickers.
+- `item-tooltips.json` holds lazily loaded tooltip details keyed by item id.
 - `preparation.json` and `inventory.json` define the Light, Medium and Heavy tiers, their inheritance chain and item lists.
 
 Adding an element or preset there makes it available to the browser, filters and editor automatically.

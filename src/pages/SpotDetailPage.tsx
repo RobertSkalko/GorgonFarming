@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ElementChip } from "../components/ElementChip";
 import { ItemIcon } from "../components/ItemIcon";
+import { ItemTip } from "../components/ItemTip";
 import { SpotIcon } from "../components/SpotIcon";
 import { TagChip } from "../components/TagChip";
 import {
@@ -357,8 +358,10 @@ export function SpotDetailPage() {
                   <ul className="loot-list">
                     {spot.requiredItems.map((item) => (
                       <li key={item.id} className="loot-item">
-                        <ItemIcon iconId={item.iconId} name={item.name} size={28} />
-                        <span>{item.name}</span>
+                        <ItemTip item={item}>
+                          <ItemIcon iconId={item.iconId} name={item.name} size={28} />
+                          <span>{item.name}</span>
+                        </ItemTip>
                       </li>
                     ))}
                   </ul>
@@ -372,8 +375,10 @@ export function SpotDetailPage() {
                   <ul className="loot-list">
                     {spot.suggestedItems.map((item) => (
                       <li key={item.id} className="loot-item">
-                        <ItemIcon iconId={item.iconId} name={item.name} size={28} />
-                        <span>{item.name}</span>
+                        <ItemTip item={item}>
+                          <ItemIcon iconId={item.iconId} name={item.name} size={28} />
+                          <span>{item.name}</span>
+                        </ItemTip>
                       </li>
                     ))}
                   </ul>
@@ -408,8 +413,10 @@ export function SpotDetailPage() {
                 <ul className="loot-list">
                   {spot.importantLoot.map((item) => (
                     <li key={item.id} className="loot-item">
-                      <ItemIcon iconId={item.iconId} name={item.name} size={34} />
-                      <span>{item.name}</span>
+                      <ItemTip item={item}>
+                        <ItemIcon iconId={item.iconId} name={item.name} size={34} />
+                        <span>{item.name}</span>
+                      </ItemTip>
                     </li>
                   ))}
                 </ul>

@@ -1287,8 +1287,126 @@ main {
   line-height: 1.35;
 }
 
-.loot-item > span:last-child {
+.loot-item > span:last-child,
+.loot-item .item-tip-trigger > span:last-child {
   overflow-wrap: anywhere;
+}
+
+.item-tip-trigger {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+  border-radius: 6px;
+  cursor: help;
+}
+
+.item-tip-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.item-tooltip {
+  position: fixed;
+  z-index: 220;
+  width: min(320px, calc(100vw - 20px));
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.item-tooltip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.item-tooltip-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.item-tooltip-title strong {
+  font-family: "Inter", sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.item-tooltip-title span {
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.item-tooltip-desc {
+  margin: 9px 0 0;
+  color: var(--muted);
+}
+
+.item-tooltip-effects {
+  display: grid;
+  gap: 3px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--gold);
+}
+
+.item-tooltip-effects li {
+  position: relative;
+  padding-left: 12px;
+}
+
+.item-tooltip-effects li::before {
+  content: "";
+  position: absolute;
+  top: 0.58em;
+  left: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.item-tooltip-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+}
+
+.item-tooltip-label {
+  flex: none;
+  padding-top: 1px;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.item-tooltip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--dim);
+  font-size: 11px;
 }
 
 .item-icon {

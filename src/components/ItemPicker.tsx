@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { itemCatalog } from "../lib/items";
 import type { ItemRef } from "../lib/schema";
 import { ItemIcon } from "./ItemIcon";
+import { ItemTip } from "./ItemTip";
 
 const PAGE_SIZE = 60;
 
@@ -98,13 +99,15 @@ export function ItemPicker({
             const added = selectedIds.has(item.id);
             return (
               <article key={item.id} className="library-row">
-                <ItemIcon iconId={item.iconId} name={item.name} size={36} />
-                <div className="library-row-main">
-                  <div className="library-row-title">
-                    <h3>{item.name}</h3>
+                <ItemTip item={item}>
+                  <ItemIcon iconId={item.iconId} name={item.name} size={36} />
+                  <div className="library-row-main">
+                    <div className="library-row-title">
+                      <h3>{item.name}</h3>
+                    </div>
+                    <p className="library-meta">{item.id}</p>
                   </div>
-                  <p className="library-meta">{item.id}</p>
-                </div>
+                </ItemTip>
                 <button
                   type="button"
                   className={`btn btn-sm ${added ? "btn-ghost" : "btn-primary"}`}

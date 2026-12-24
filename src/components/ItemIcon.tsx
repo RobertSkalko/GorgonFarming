@@ -36,7 +36,6 @@ export function ItemIcon({
         width={size}
         height={size}
         loading="lazy"
-        title={name}
         onError={() => setFailed(true)}
       />
     );
@@ -47,7 +46,6 @@ export function ItemIcon({
       className="item-icon-fallback"
       style={{ width: size, height: size, fontSize: Math.max(10, size * 0.34) }}
       aria-hidden="true"
-      title={name}
     >
       {initialsFor(name)}
     </span>
