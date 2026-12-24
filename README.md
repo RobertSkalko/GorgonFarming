@@ -21,7 +21,7 @@ The build output in `dist/` is a static site. Routing uses the URL hash, so it w
 ## What is in the box
 
 - **Spot browser** with search, tag filters, mob level range, solo level, and a "weak to damage" filter for build-specific farming.
-- **Spot pages** with tags, mob/recommended levels, mob types, skill requirements, preparation tier, extra preparation, inventory tier, required and suggested items to bring, rewards, important loot with item icons, description, a full 12-element damage profile with five effectiveness tiers, incoming damage types, and a monster list with levels, tiered weaknesses and resistances, and spells.
+- **Spot pages** with tags, mob/recommended levels, mob types, skill requirements, preparation tier, extra preparation, inventory tier, required and suggested items to bring, rewards, important loot with item icons, description, a full 12-element damage profile with five effectiveness tiers, incoming damage types, and a collapsible monster list with expandable monster cards showing levels, tiered weaknesses and resistances, and spells.
 - **Preparation and inventory references** with Light, Medium and Heavy tiers and the spots that use each one.
 - **Editor** that validates entries against a shared schema, previews the JSON live, imports existing entries, saves local drafts, and exports a JSON file ready to commit. It also includes skill requirement rows, searchable item catalog lists for required items, suggested items and important loot, a browsable monster library and one-click damage profile suggestions.
 - **Shareable links** such as `/#/spots/wolf-caves` and `/#/preparation/medium`.

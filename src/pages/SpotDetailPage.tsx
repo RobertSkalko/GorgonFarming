@@ -235,127 +235,131 @@ export function SpotDetailPage() {
           </section>
 
           <section className="section">
-            <div className="section-head">
-              <h2>Monsters</h2>
-              <span className="section-meta">
-                {spot.monsters.length} {spot.monsters.length === 1 ? "monster" : "monsters"} recorded
-              </span>
-            </div>
-            {spot.monsters.length > 0 ? (
-              <div className="monster-detail-list">
-                {spot.monsters.map((monster) => (
-                  <details key={monster.id} className="panel monster-detail">
-                    <summary>
-                      <span className="monster-detail-identity">
-                        <span className="monster-detail-name">{monster.name}</span>
-                        <span className="monster-detail-level">
-                          {monster.level != null ? `Level ${monster.level}` : "Level unknown"}
-                        </span>
-                      </span>
-                    </summary>
-                    <div className="monster-detail-body">
-                      <div className="monster-detail-meta">
-                        <span className="monster-detail-count">
-                          {monster.count} in this spot
-                        </span>
-                        {monster.spells.length > 0 && (
-                          <span className="monster-detail-count">
-                            {monster.spells.length}{" "}
-                            {monster.spells.length === 1 ? "spell" : "spells"}
+            <details className="monster-list-details">
+              <summary className="section-head monster-list-summary">
+                <h2>Monsters</h2>
+                <span className="section-meta">
+                  {spot.monsters.length} {spot.monsters.length === 1 ? "monster" : "monsters"} recorded
+                </span>
+              </summary>
+              <div className="monster-list-body">
+                {spot.monsters.length > 0 ? (
+                  <div className="monster-detail-list">
+                    {spot.monsters.map((monster) => (
+                      <details key={monster.id} className="panel monster-detail">
+                        <summary>
+                          <span className="monster-detail-identity">
+                            <span className="monster-detail-name">{monster.name}</span>
+                            <span className="monster-detail-level">
+                              {monster.level != null ? `Level ${monster.level}` : "Level unknown"}
+                            </span>
                           </span>
-                        )}
-                      </div>
-                      <div className="monster-detail-grid">
-                        <div className="monster-detail-block">
-                          <h4>Weak to</h4>
-                          {weakTierRows.some(
-                            (tier) => monster[monsterTierFields[tier]].length > 0
-                          ) ? (
-                            <div className="monster-tier-list">
-                              {weakTierRows.map((tier) => {
-                                const ids = monster[monsterTierFields[tier]];
-                                if (ids.length === 0) return null;
-                                return (
-                                  <div
-                                    key={tier}
-                                    className={`monster-tier-row ${elementTierClassName(tier)}`}
-                                  >
-                                    <span className="monster-tier-label">
-                                      {elementTierLabels[tier]}
-                                    </span>
-                                    <div className="monster-chip-row">
-                                      {ids.map((element) => (
-                                        <ElementChip key={element} id={element} state={tier} />
-                                      ))}
-                                    </div>
-                                  </div>
-                                );
-                              })}
+                        </summary>
+                        <div className="monster-detail-body">
+                          <div className="monster-detail-meta">
+                            <span className="monster-detail-count">
+                              {monster.count} in this spot
+                            </span>
+                            {monster.spells.length > 0 && (
+                              <span className="monster-detail-count">
+                                {monster.spells.length}{" "}
+                                {monster.spells.length === 1 ? "spell" : "spells"}
+                              </span>
+                            )}
+                          </div>
+                          <div className="monster-detail-grid">
+                            <div className="monster-detail-block">
+                              <h4>Weak to</h4>
+                              {weakTierRows.some(
+                                (tier) => monster[monsterTierFields[tier]].length > 0
+                              ) ? (
+                                <div className="monster-tier-list">
+                                  {weakTierRows.map((tier) => {
+                                    const ids = monster[monsterTierFields[tier]];
+                                    if (ids.length === 0) return null;
+                                    return (
+                                      <div
+                                        key={tier}
+                                        className={`monster-tier-row ${elementTierClassName(tier)}`}
+                                      >
+                                        <span className="monster-tier-label">
+                                          {elementTierLabels[tier]}
+                                        </span>
+                                        <div className="monster-chip-row">
+                                          {ids.map((element) => (
+                                            <ElementChip key={element} id={element} state={tier} />
+                                          ))}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <p className="muted">Nothing recorded.</p>
+                              )}
                             </div>
-                          ) : (
-                            <p className="muted">Nothing recorded.</p>
-                          )}
-                        </div>
-                        <div className="monster-detail-block">
-                          <h4>Resists</h4>
-                          {resistTierRows.some(
-                            (tier) => monster[monsterTierFields[tier]].length > 0
-                          ) ? (
-                            <div className="monster-tier-list">
-                              {resistTierRows.map((tier) => {
-                                const ids = monster[monsterTierFields[tier]];
-                                if (ids.length === 0) return null;
-                                return (
-                                  <div
-                                    key={tier}
-                                    className={`monster-tier-row ${elementTierClassName(tier)}`}
-                                  >
-                                    <span className="monster-tier-label">
-                                      {elementTierLabels[tier]}
-                                    </span>
-                                    <div className="monster-chip-row">
-                                      {ids.map((element) => (
-                                        <ElementChip key={element} id={element} state={tier} />
-                                      ))}
-                                    </div>
-                                  </div>
-                                );
-                              })}
+                            <div className="monster-detail-block">
+                              <h4>Resists</h4>
+                              {resistTierRows.some(
+                                (tier) => monster[monsterTierFields[tier]].length > 0
+                              ) ? (
+                                <div className="monster-tier-list">
+                                  {resistTierRows.map((tier) => {
+                                    const ids = monster[monsterTierFields[tier]];
+                                    if (ids.length === 0) return null;
+                                    return (
+                                      <div
+                                        key={tier}
+                                        className={`monster-tier-row ${elementTierClassName(tier)}`}
+                                      >
+                                        <span className="monster-tier-label">
+                                          {elementTierLabels[tier]}
+                                        </span>
+                                        <div className="monster-chip-row">
+                                          {ids.map((element) => (
+                                            <ElementChip key={element} id={element} state={tier} />
+                                          ))}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <p className="muted">Nothing recorded.</p>
+                              )}
                             </div>
-                          ) : (
-                            <p className="muted">Nothing recorded.</p>
-                          )}
+                            <div className="monster-detail-block monster-detail-spells">
+                              <h4>Spells</h4>
+                              {monster.spells.length > 0 ? (
+                                <ul className="spell-detail-list">
+                                  {monster.spells.map((spell, index) => (
+                                    <li key={`${spell.name}-${index}`} className="spell-detail">
+                                      <span className={`spell-kind is-${spell.kind}`}>
+                                        {spellKindLabels[spell.kind]}
+                                      </span>
+                                      <span className="spell-detail-name">{spell.name}</span>
+                                      {spell.element && (
+                                        <ElementChip id={spell.element} state="plain" />
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p className="muted">No spells recorded.</p>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                        <div className="monster-detail-block monster-detail-spells">
-                          <h4>Spells</h4>
-                          {monster.spells.length > 0 ? (
-                            <ul className="spell-detail-list">
-                              {monster.spells.map((spell, index) => (
-                                <li key={`${spell.name}-${index}`} className="spell-detail">
-                                  <span className={`spell-kind is-${spell.kind}`}>
-                                    {spellKindLabels[spell.kind]}
-                                  </span>
-                                  <span className="spell-detail-name">{spell.name}</span>
-                                  {spell.element && (
-                                    <ElementChip id={spell.element} state="plain" />
-                                  )}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="muted">No spells recorded.</p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </details>
-                ))}
+                      </details>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="panel muted-panel">
+                    No monsters recorded for this spot yet.
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="panel muted-panel">
-                No monsters recorded for this spot yet.
-              </div>
-            )}
+            </details>
           </section>
 
         </div>

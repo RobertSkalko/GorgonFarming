@@ -2610,6 +2610,54 @@ main {
   justify-self: start;
 }
 
+.monster-list-details > summary {
+  align-items: center;
+  margin-bottom: 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.monster-list-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.monster-list-details > summary:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid rgba(227, 154, 74, 0.65);
+  outline-offset: 3px;
+}
+
+.monster-list-details > summary .section-meta {
+  margin-left: auto;
+}
+
+.monster-list-details > summary::after {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--accent);
+  content: "+";
+  font-size: 16px;
+  line-height: 1;
+}
+
+.monster-list-details > summary:hover h2 {
+  color: var(--gold);
+}
+
+.monster-list-details[open] > summary {
+  margin-bottom: 12px;
+}
+
+.monster-list-details[open] > summary::after {
+  content: "\2212";
+}
+
 .monster-detail-list {
   display: grid;
   gap: 12px;

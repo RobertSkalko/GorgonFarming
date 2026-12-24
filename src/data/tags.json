@@ -4,5 +4,7 @@
   { "id": "group-content", "label": "Group Content", "tone": "amber" },
   { "id": "soloable", "label": "Soloable", "tone": "green" },
   { "id": "daily-quest", "label": "Daily Quest", "tone": "blue" },
-  { "id": "repeatable", "label": "Repeatable", "tone": "slate" }
+  { "id": "repeatable", "label": "Repeatable", "tone": "slate" },
+  { "id": "gathering", "label": "Gathering", "tone": "green" },
+  { "id": "zerg", "label": "Zerg", "tone": "red" }
 ]
