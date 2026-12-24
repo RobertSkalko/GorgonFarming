@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { skillById } from "../lib/config";
 import type { Spot } from "../lib/schema";
 import { levelRange } from "../lib/utils";
 import { ElementIcon } from "./ElementIcon";
@@ -40,6 +41,22 @@ export function SpotCard({ spot, draft }: { spot: Spot; draft: boolean }) {
           </span>
         )}
       </div>
+
+      {spot.skillRequirements.length > 0 && (
+        <div className="spot-card-req">
+          <span className="spot-card-req-label">Requires</span>
+          <span className="spot-card-req-list">
+            {spot.skillRequirements
+              .map(
+                (requirement) =>
+                  `${skillById.get(requirement.skill)?.name ?? requirement.skill} ${
+                    requirement.level
+                  }`
+              )
+              .join(" · ")}
+          </span>
+        </div>
+      )}
 
       {spot.weakness.length > 0 && (
         <div className="spot-card-weakness">

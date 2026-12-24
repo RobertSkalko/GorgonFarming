@@ -26,13 +26,32 @@
     "always": true,
     "restrictions": ""
   },
+  "skillRequirements": [
+    { "skill": "skinning", "level": 45 },
+    { "skill": "butchering", "level": 40 }
+  ],
   "preparation": "medium",
   "extraPreparation": "Cold weather gear, a fear break and something for disease.",
   "inventory": "medium",
+  "requiredItems": [
+    { "id": "item_4402", "name": "Basic Skinning Knife", "iconId": 5169 },
+    { "id": "item_4451", "name": "Butcher Knife", "iconId": 5401 }
+  ],
+  "suggestedItems": [
+    { "id": "item_15017", "name": "Cold Resistance Potion", "iconId": 5153 },
+    { "id": "item_1120", "name": "Fear Oil", "iconId": 5192 },
+    { "id": "item_4203", "name": "Good First Aid Kit", "iconId": 5060 }
+  ],
   "rewards": [
     "loot",
     "xp",
     "skins"
+  ],
+  "importantLoot": [
+    { "id": "item_17207", "name": "Trophy Wolf Skin", "iconId": 5083 },
+    { "id": "item_1255", "name": "Wolf Teeth", "iconId": 5639 },
+    { "id": "item_1254", "name": "Wolf Tail", "iconId": 5638 },
+    { "id": "item_1115", "name": "Tuft of Fur", "iconId": 5185 }
   ],
   "monsters": [
     {

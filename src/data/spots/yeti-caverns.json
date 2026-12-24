@@ -8,10 +8,29 @@
   "recommendedLevels": { "group": 45, "solo": 65 },
   "mobTypes": ["elite", "boss", "rare"],
   "availability": { "always": true, "restrictions": "" },
+  "skillRequirements": [
+    { "skill": "skinning", "level": 60 },
+    { "skill": "survival-instincts", "level": 45 }
+  ],
   "preparation": "medium",
   "extraPreparation": "Cold weather gear, fear breaks and a second stack of potions for the boss.",
   "inventory": "heavy",
+  "requiredItems": [
+    { "id": "item_15017", "name": "Cold Resistance Potion", "iconId": 5153 },
+    { "id": "item_4434", "name": "Ice Skinning Knife", "iconId": 6331 }
+  ],
+  "suggestedItems": [
+    { "id": "item_13431", "name": "Emergency Warmth Fire", "iconId": 5687 },
+    { "id": "item_1120", "name": "Fear Oil", "iconId": 5192 },
+    { "id": "item_4207", "name": "Master First Aid Kit (Yeti Version)", "iconId": 5060 }
+  ],
   "rewards": ["loot", "xp", "skins", "rare-drops"],
+  "importantLoot": [
+    { "id": "item_6112", "name": "Yeti Stick", "iconId": 5033 },
+    { "id": "item_14011", "name": "Yeti Key", "iconId": 5349 },
+    { "id": "item_1362", "name": "Frost Elemental Runoff", "iconId": 6352 },
+    { "id": "item_1244", "name": "Frost Nib", "iconId": 5619 }
+  ],
   "description": "Frozen tunnels high in the Kur Mountains, home to yetis, ice elementals and a rare spawn that anchors the daily circuit. The cold aura wears down unprepared groups before the pulls do. Solo farming works, but only on the outer loops and well above the group level.",
   "weakness": ["fire", "electricity"],
   "resistance": ["cold"],

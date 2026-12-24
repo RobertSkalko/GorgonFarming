@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "sync:monsters": "node scripts/sync-monsters.mjs"
+    "sync:monsters": "node scripts/sync-monsters.mjs",
+    "sync:reference": "node scripts/sync-reference.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

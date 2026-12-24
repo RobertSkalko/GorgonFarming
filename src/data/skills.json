@@ -1,0 +1,758 @@
+[
+  {
+    "id": "anatomy-aberrations",
+    "name": "Aberration Anatomy"
+  },
+  {
+    "id": "phrenology-aberrations",
+    "name": "Aberration Phrenology"
+  },
+  {
+    "id": "alchemy",
+    "name": "Alchemy"
+  },
+  {
+    "id": "alcohol-tolerance",
+    "name": "Alcohol Tolerance"
+  },
+  {
+    "id": "anatomy",
+    "name": "Anatomy"
+  },
+  {
+    "id": "ancillary-armor-augment-brewing",
+    "name": "Ancillary-Armor Augmentation"
+  },
+  {
+    "id": "angling",
+    "name": "Angling"
+  },
+  {
+    "id": "animal-handling",
+    "name": "Animal Handling"
+  },
+  {
+    "id": "animal-husbandry",
+    "name": "Animal Husbandry"
+  },
+  {
+    "id": "archery",
+    "name": "Archery"
+  },
+  {
+    "id": "armor-augment-brewing",
+    "name": "Armor Augmentation"
+  },
+  {
+    "id": "armor-patching",
+    "name": "Armor Patching"
+  },
+  {
+    "id": "armorsmithing",
+    "name": "Armorsmithing"
+  },
+  {
+    "id": "art-history",
+    "name": "Art History"
+  },
+  {
+    "id": "anatomy-arthropods",
+    "name": "Arthropod Anatomy"
+  },
+  {
+    "id": "genetics-arthropods",
+    "name": "Arthropod Genetics"
+  },
+  {
+    "id": "artistry",
+    "name": "Artistry"
+  },
+  {
+    "id": "assessment",
+    "name": "Assessment"
+  },
+  {
+    "id": "augmentation",
+    "name": "Augmentation"
+  },
+  {
+    "id": "autodidacticism",
+    "name": "Autodidacticism"
+  },
+  {
+    "id": "axe",
+    "name": "Axe"
+  },
+  {
+    "id": "bard",
+    "name": "Bard"
+  },
+  {
+    "id": "battle-chemistry",
+    "name": "Battle Chemistry"
+  },
+  {
+    "id": "anatomy-bears",
+    "name": "Bear and Bugbear Anatomy"
+  },
+  {
+    "id": "werewolf-metabolism",
+    "name": "Beast Metabolism"
+  },
+  {
+    "id": "beast-speech",
+    "name": "Beast Speech"
+  },
+  {
+    "id": "blacksmithing",
+    "name": "Blacksmithing"
+  },
+  {
+    "id": "bladesmithing",
+    "name": "Bladesmithing"
+  },
+  {
+    "id": "bowyery",
+    "name": "Bowyery"
+  },
+  {
+    "id": "brewing",
+    "name": "Brewing"
+  },
+  {
+    "id": "buckle-artistry",
+    "name": "Buckle Artistry"
+  },
+  {
+    "id": "butchering",
+    "name": "Butchering"
+  },
+  {
+    "id": "calligraphy",
+    "name": "Calligraphy"
+  },
+  {
+    "id": "candle-making",
+    "name": "Candle Making"
+  },
+  {
+    "id": "anatomy-canines",
+    "name": "Canine Anatomy"
+  },
+  {
+    "id": "carpentry",
+    "name": "Carpentry"
+  },
+  {
+    "id": "cartography",
+    "name": "Cartography"
+  },
+  {
+    "id": "genetics-cats",
+    "name": "Cat Genetics"
+  },
+  {
+    "id": "charged-pig",
+    "name": "Charged Pig"
+  },
+  {
+    "id": "cheesemaking",
+    "name": "Cheesemaking"
+  },
+  {
+    "id": "civic-pride",
+    "name": "Civic Pride"
+  },
+  {
+    "id": "civil-engineering",
+    "name": "Civil Engineering"
+  },
+  {
+    "id": "compassion",
+    "name": "Compassion"
+  },
+  {
+    "id": "anatomy-constructs",
+    "name": "Construct Anatomy"
+  },
+  {
+    "id": "cooking",
+    "name": "Cooking"
+  },
+  {
+    "id": "corpse-talking",
+    "name": "Corpse Talking"
+  },
+  {
+    "id": "cosmetic-alchemy",
+    "name": "Cosmetic Alchemy"
+  },
+  {
+    "id": "cosmetology",
+    "name": "Cosmetology"
+  },
+  {
+    "id": "cow",
+    "name": "Cow"
+  },
+  {
+    "id": "anatomy-crones",
+    "name": "Crone-Kin Anatomy"
+  },
+  {
+    "id": "phrenology-crones",
+    "name": "Crone-Kin Phrenology"
+  },
+  {
+    "id": "crossbow",
+    "name": "Crossbow"
+  },
+  {
+    "id": "deer",
+    "name": "Deer"
+  },
+  {
+    "id": "anatomy-demons",
+    "name": "Demon Anatomy"
+  },
+  {
+    "id": "phrenology-demons",
+    "name": "Demon Phrenology"
+  },
+  {
+    "id": "anatomy-dinosaurs",
+    "name": "Dinosaur Anatomy"
+  },
+  {
+    "id": "druid",
+    "name": "Druid"
+  },
+  {
+    "id": "pooping",
+    "name": "Dungcrafting"
+  },
+  {
+    "id": "anatomy-dwarves",
+    "name": "Dwarf Anatomy"
+  },
+  {
+    "id": "phrenology-dwarves",
+    "name": "Dwarf Phrenology"
+  },
+  {
+    "id": "dye-making",
+    "name": "Dye Making"
+  },
+  {
+    "id": "dying",
+    "name": "Dying"
+  },
+  {
+    "id": "anatomy-elementals",
+    "name": "Elemental Anatomy"
+  },
+  {
+    "id": "phrenology-elves",
+    "name": "Elf Phrenology"
+  },
+  {
+    "id": "anatomy-elves",
+    "name": "Elven Anatomy"
+  },
+  {
+    "id": "endurance",
+    "name": "Endurance"
+  },
+  {
+    "id": "race-fae",
+    "name": "Fae (Race Skill)"
+  },
+  {
+    "id": "anatomy-fey",
+    "name": "Fae Anatomy"
+  },
+  {
+    "id": "phrenology-fae",
+    "name": "Fae Phrenology"
+  },
+  {
+    "id": "fairy-magic",
+    "name": "Fairy Magic"
+  },
+  {
+    "id": "anatomy-cats",
+    "name": "Feline Anatomy"
+  },
+  {
+    "id": "fire-magic",
+    "name": "Fire Magic"
+  },
+  {
+    "id": "first-aid",
+    "name": "First Aid"
+  },
+  {
+    "id": "anatomy-fish",
+    "name": "Fish and Snail Anatomy"
+  },
+  {
+    "id": "fishing",
+    "name": "Fishing"
+  },
+  {
+    "id": "fletching",
+    "name": "Fletching"
+  },
+  {
+    "id": "flower-arrangement",
+    "name": "Flower Arrangement"
+  },
+  {
+    "id": "foraging",
+    "name": "Foraging"
+  },
+  {
+    "id": "anatomy-fungoids",
+    "name": "Fungoid Anatomy"
+  },
+  {
+    "id": "gadgeteering",
+    "name": "Gadgeteering"
+  },
+  {
+    "id": "gaming",
+    "name": "Gaming"
+  },
+  {
+    "id": "gardening",
+    "name": "Gardening"
+  },
+  {
+    "id": "gender-studies",
+    "name": "Gender Studies"
+  },
+  {
+    "id": "genetics",
+    "name": "Genetics"
+  },
+  {
+    "id": "geology",
+    "name": "Geology"
+  },
+  {
+    "id": "anatomy-giants",
+    "name": "Giant Anatomy"
+  },
+  {
+    "id": "giant-bat",
+    "name": "Giant Bat"
+  },
+  {
+    "id": "phrenology-giants",
+    "name": "Giant Phrenology"
+  },
+  {
+    "id": "glassblowing",
+    "name": "Glassblowing"
+  },
+  {
+    "id": "anatomy-goblins",
+    "name": "Goblin Anatomy"
+  },
+  {
+    "id": "phrenology-goblins",
+    "name": "Goblin Phrenology"
+  },
+  {
+    "id": "goblinese",
+    "name": "Goblinese"
+  },
+  {
+    "id": "golf",
+    "name": "Golf"
+  },
+  {
+    "id": "gourmand",
+    "name": "Gourmand"
+  },
+  {
+    "id": "hairdressing",
+    "name": "Hairdressing"
+  },
+  {
+    "id": "hammer",
+    "name": "Hammer"
+  },
+  {
+    "id": "hardcore",
+    "name": "Hardcore Living"
+  },
+  {
+    "id": "holistic-wellness",
+    "name": "Holistic Wellness"
+  },
+  {
+    "id": "hoplology",
+    "name": "Hoplology"
+  },
+  {
+    "id": "howling",
+    "name": "Howling"
+  },
+  {
+    "id": "anatomy-humans",
+    "name": "Human Anatomy"
+  },
+  {
+    "id": "phrenology-humans",
+    "name": "Human Phrenology"
+  },
+  {
+    "id": "ice-conjuration",
+    "name": "Ice Conjuration"
+  },
+  {
+    "id": "ice-magic",
+    "name": "Ice Magic"
+  },
+  {
+    "id": "anatomy-incorporeal",
+    "name": "Incorporeal Creature Anatomy"
+  },
+  {
+    "id": "industry",
+    "name": "Industry"
+  },
+  {
+    "id": "performance-dance",
+    "name": "Interpretive Dance"
+  },
+  {
+    "id": "iocaine-resistance",
+    "name": "Iocaine Resistance"
+  },
+  {
+    "id": "jewelry-augment-brewing",
+    "name": "Jewelry Augmentation"
+  },
+  {
+    "id": "jewelry-crafting",
+    "name": "Jewelry Crafting"
+  },
+  {
+    "id": "knife",
+    "name": "Knife Fighting"
+  },
+  {
+    "id": "leatherworking",
+    "name": "Leatherworking"
+  },
+  {
+    "id": "lore",
+    "name": "Lore"
+  },
+  {
+    "id": "werewolf",
+    "name": "Lycanthropy"
+  },
+  {
+    "id": "magical-roasting",
+    "name": "Magical Roasting"
+  },
+  {
+    "id": "meditation",
+    "name": "Meditation"
+  },
+  {
+    "id": "mentalism",
+    "name": "Mentalism"
+  },
+  {
+    "id": "milling",
+    "name": "Milling"
+  },
+  {
+    "id": "mining",
+    "name": "Mining"
+  },
+  {
+    "id": "mushroom-farming",
+    "name": "Mushroom Farming"
+  },
+  {
+    "id": "mycology",
+    "name": "Mycology"
+  },
+  {
+    "id": "myconic",
+    "name": "Myconic"
+  },
+  {
+    "id": "nature-appreciation",
+    "name": "Nature Appreciation"
+  },
+  {
+    "id": "necromancy",
+    "name": "Necromancy"
+  },
+  {
+    "id": "nonfiction-writing",
+    "name": "Non-Fiction Writing"
+  },
+  {
+    "id": "anatomy-ungulates",
+    "name": "Non-Ruminant Ungulate Anatomy"
+  },
+  {
+    "id": "genetics-ungulates",
+    "name": "Non-Ruminant Ungulate Genetics"
+  },
+  {
+    "id": "notoriety",
+    "name": "Notoriety"
+  },
+  {
+    "id": "oratory",
+    "name": "Oratory"
+  },
+  {
+    "id": "race-orc",
+    "name": "Orc (Race Skill)"
+  },
+  {
+    "id": "anatomy-orcs",
+    "name": "Orc Anatomy"
+  },
+  {
+    "id": "phrenology-orcs",
+    "name": "Orc Phrenology"
+  },
+  {
+    "id": "orcish",
+    "name": "Orcish"
+  },
+  {
+    "id": "paleontology",
+    "name": "Paleontology"
+  },
+  {
+    "id": "pathology",
+    "name": "Pathology"
+  },
+  {
+    "id": "performance-percussion",
+    "name": "Percussion Instruments"
+  },
+  {
+    "id": "performance",
+    "name": "Performance"
+  },
+  {
+    "id": "phrenology",
+    "name": "Phrenology"
+  },
+  {
+    "id": "pig",
+    "name": "Pig"
+  },
+  {
+    "id": "anatomy-plants",
+    "name": "Plant Anatomy"
+  },
+  {
+    "id": "poetry-appreciation",
+    "name": "Poetry Appreciation"
+  },
+  {
+    "id": "priest",
+    "name": "Priest"
+  },
+  {
+    "id": "productivity",
+    "name": "Productivity"
+  },
+  {
+    "id": "psychology",
+    "name": "Psychology"
+  },
+  {
+    "id": "rabbit",
+    "name": "Rabbit"
+  },
+  {
+    "id": "racing",
+    "name": "Racing"
+  },
+  {
+    "id": "anatomy-rakshasa",
+    "name": "Rakshasa Anatomy"
+  },
+  {
+    "id": "phrenology-rakshasa",
+    "name": "Rakshasa Phrenology"
+  },
+  {
+    "id": "anatomy-reptiles",
+    "name": "Reptile Anatomy"
+  },
+  {
+    "id": "retail-management",
+    "name": "Retail Management"
+  },
+  {
+    "id": "riding",
+    "name": "Riding"
+  },
+  {
+    "id": "anatomy-rodents",
+    "name": "Rodent Anatomy"
+  },
+  {
+    "id": "anatomy-ruminants",
+    "name": "Ruminant Anatomy"
+  },
+  {
+    "id": "genetics-ruminants",
+    "name": "Ruminant Genetics"
+  },
+  {
+    "id": "saddlery",
+    "name": "Saddlery"
+  },
+  {
+    "id": "safecracking",
+    "name": "Safecracking"
+  },
+  {
+    "id": "shamanic-infusion",
+    "name": "Shamanic Infusion"
+  },
+  {
+    "id": "shield",
+    "name": "Shield"
+  },
+  {
+    "id": "shieldwright",
+    "name": "Shieldwright"
+  },
+  {
+    "id": "sigil-scripting",
+    "name": "Sigil Scripting"
+  },
+  {
+    "id": "situational-awareness",
+    "name": "Situational Awareness"
+  },
+  {
+    "id": "skinning",
+    "name": "Skinning"
+  },
+  {
+    "id": "spider",
+    "name": "Spider"
+  },
+  {
+    "id": "spirit-fox",
+    "name": "Spirit Fox"
+  },
+  {
+    "id": "staff",
+    "name": "Staff"
+  },
+  {
+    "id": "stoneworking",
+    "name": "Stone Working"
+  },
+  {
+    "id": "performance-strings",
+    "name": "Stringed Instruments"
+  },
+  {
+    "id": "surveying",
+    "name": "Surveying"
+  },
+  {
+    "id": "survival-instincts",
+    "name": "Survival Instincts"
+  },
+  {
+    "id": "sushi-preparation",
+    "name": "Sushi Preparation"
+  },
+  {
+    "id": "swimming",
+    "name": "Swimming"
+  },
+  {
+    "id": "sword",
+    "name": "Sword"
+  },
+  {
+    "id": "tailoring",
+    "name": "Tailoring"
+  },
+  {
+    "id": "tanning",
+    "name": "Tanning"
+  },
+  {
+    "id": "teleportation",
+    "name": "Teleportation"
+  },
+  {
+    "id": "textiles",
+    "name": "Textile Creation"
+  },
+  {
+    "id": "toolcrafting",
+    "name": "Toolcrafting"
+  },
+  {
+    "id": "transmutation",
+    "name": "Transmutation"
+  },
+  {
+    "id": "treasure-cartography",
+    "name": "Treasure Cartography"
+  },
+  {
+    "id": "unarmed",
+    "name": "Unarmed"
+  },
+  {
+    "id": "anatomy-undead",
+    "name": "Undead Anatomy"
+  },
+  {
+    "id": "urban-expression",
+    "name": "Urban Expression"
+  },
+  {
+    "id": "vampirism",
+    "name": "Vampirism"
+  },
+  {
+    "id": "vocabulary",
+    "name": "Vocabulary"
+  },
+  {
+    "id": "warden",
+    "name": "Warden"
+  },
+  {
+    "id": "weapon-augment-brewing",
+    "name": "Weapon Augmentation"
+  },
+  {
+    "id": "weather-witching",
+    "name": "Weather Witching"
+  },
+  {
+    "id": "whittling",
+    "name": "Whittling"
+  },
+  {
+    "id": "performance-wind",
+    "name": "Wind Instruments"
+  }
+]

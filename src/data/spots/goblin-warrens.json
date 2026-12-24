@@ -8,10 +8,22 @@
   "recommendedLevels": { "group": 20, "solo": 25 },
   "mobTypes": ["normal", "elite"],
   "availability": { "always": true, "restrictions": "" },
+  "skillRequirements": [{ "skill": "butchering", "level": 20 }],
   "preparation": "light",
   "extraPreparation": "",
   "inventory": "light",
+  "requiredItems": [{ "id": "item_4201", "name": "Simple First Aid Kit", "iconId": 5060 }],
+  "suggestedItems": [
+    { "id": "item_104", "name": "Healing Potion", "iconId": 5955 },
+    { "id": "item_15016", "name": "Fire Resistance Potion", "iconId": 5154 }
+  ],
   "rewards": ["loot", "xp", "coin"],
+  "importantLoot": [
+    { "id": "item_19433", "name": "Goblin Bits", "iconId": 7021 },
+    { "id": "item_1271", "name": "Coin Sack", "iconId": 5475 },
+    { "id": "item_21604", "name": "Goblin Ale", "iconId": 5744 },
+    { "id": "item_17476", "name": "Astonishing Goblin Skull", "iconId": 5368 }
+  ],
   "description": "A dense open-world camp of goblins just outside the main roads. Pulls are close together, so the danger comes from adds rather than single hard hits. Good early money and a steady supply of salvage for a solo player who respects the patrol routes.",
   "weakness": ["fire", "slashing"],
   "resistance": [],

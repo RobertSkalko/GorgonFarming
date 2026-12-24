@@ -8,10 +8,28 @@
   "recommendedLevels": { "group": 30, "solo": null },
   "mobTypes": ["elite", "boss"],
   "availability": { "always": true, "restrictions": "" },
+  "skillRequirements": [
+    { "skill": "mycology", "level": 35 },
+    { "skill": "alchemy", "level": 25 }
+  ],
   "preparation": "medium",
   "extraPreparation": "Poison resistance and a reliable cure for the spore stacks.",
   "inventory": "medium",
+  "requiredItems": [
+    { "id": "item_15002", "name": "Poison Resistance Potion", "iconId": 5155 },
+    { "id": "item_4201", "name": "Simple First Aid Kit", "iconId": 5060 }
+  ],
+  "suggestedItems": [
+    { "id": "item_104", "name": "Healing Potion", "iconId": 5955 },
+    { "id": "item_4203", "name": "Good First Aid Kit", "iconId": 5060 }
+  ],
   "rewards": ["loot", "xp", "recipes", "favor"],
+  "importantLoot": [
+    { "id": "item_1172", "name": "Myconian Jelly", "iconId": 5988 },
+    { "id": "item_11001", "name": "Parasol Mushroom", "iconId": 5001 },
+    { "id": "item_11007", "name": "Blood Mushroom", "iconId": 5007 },
+    { "id": "item_1393", "name": "Spore-Infested Dirt", "iconId": 5019 }
+  ],
   "description": "A damp cavern network ruled by fungoids and their myconian handlers. Spore clouds and ranged psychic attacks make clean pulls matter more than raw damage. Groups should bring a plan for the boss room, where the adds arrive in waves.",
   "weakness": ["fire", "slashing"],
   "resistance": ["poison"],

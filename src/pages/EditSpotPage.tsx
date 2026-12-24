@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "re
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ElementChip } from "../components/ElementChip";
 import { ElementIcon } from "../components/ElementIcon";
+import { ItemListEditor } from "../components/ItemListEditor";
 import { MonsterEditor } from "../components/MonsterEditor";
 import {
   elementById,
@@ -10,6 +11,7 @@ import {
   mobTypes,
   preparation,
   rewards,
+  skills,
   tags,
   type Tone
 } from "../lib/config";
@@ -27,8 +29,10 @@ import {
   blankSpot,
   issueList,
   spotSchema,
+  type ItemRef,
   type Monster,
   type MonsterLibraryEntry,
+  type SkillRequirement,
   type Spot
 } from "../lib/schema";
 import { copyText, downloadJson, slugify } from "../lib/utils";
@@ -37,9 +41,19 @@ import { referenceIssues } from "../lib/validate";
 const MonsterLibrary = lazy(() =>
   import("../components/MonsterLibrary").then((module) => ({ default: module.MonsterLibrary }))
 );
+const ItemPicker = lazy(() =>
+  import("../components/ItemPicker").then((module) => ({ default: module.ItemPicker }))
+);
 
 type ListKey = "tags" | "mobTypes" | "rewards" | "weakness" | "resistance" | "incoming";
 type ElementTone = "weak" | "resist" | "incoming";
+type ItemListKey = "requiredItems" | "suggestedItems" | "importantLoot";
+
+const itemPickerTitles: Record<ItemListKey, string> = {
+  requiredItems: "Add required items",
+  suggestedItems: "Add suggested items",
+  importantLoot: "Add important loot"
+};
 
 const elementToneClass: Record<ElementTone, string> = {
   weak: "is-weak",
@@ -58,6 +72,7 @@ export function EditSpotPage() {
   const [message, setMessage] = useState("");
   const [importText, setImportText] = useState("");
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [itemPickerTarget, setItemPickerTarget] = useState<ItemListKey | null>(null);
   const [suggestions, setSuggestions] = useState<MonsterSuggestions | null>(null);
 
   useEffect(() => {
@@ -73,6 +88,7 @@ export function EditSpotPage() {
     setMessage("");
     setImportText("");
     setLibraryOpen(false);
+    setItemPickerTarget(null);
     setSuggestions(null);
   }, [id]);
 
@@ -134,6 +150,61 @@ export function EditSpotPage() {
       ...previous,
       availability: { ...previous.availability, ...patch }
     }));
+  }
+
+  function addSkillRequirement() {
+    setForm((previous) => {
+      const used = new Set(previous.skillRequirements.map((requirement) => requirement.skill));
+      const nextSkill =
+        skills.find((skill) => skill.id === "foraging" && !used.has(skill.id)) ??
+        skills.find((skill) => !used.has(skill.id));
+      if (!nextSkill) return previous;
+      return {
+        ...previous,
+        skillRequirements: [
+          ...previous.skillRequirements,
+          { skill: nextSkill.id, level: 1 }
+        ]
+      };
+    });
+  }
+
+  function updateSkillRequirement(index: number, patch: Partial<SkillRequirement>) {
+    setForm((previous) => ({
+      ...previous,
+      skillRequirements: previous.skillRequirements.map((requirement, position) =>
+        position === index ? { ...requirement, ...patch } : requirement
+      )
+    }));
+  }
+
+  function removeSkillRequirement(index: number) {
+    setForm((previous) => ({
+      ...previous,
+      skillRequirements: previous.skillRequirements.filter((_, position) => position !== index)
+    }));
+  }
+
+  function updateItemList(key: ItemListKey, update: (items: ItemRef[]) => ItemRef[]) {
+    setForm((previous) => {
+      if (key === "requiredItems") {
+        return { ...previous, requiredItems: update(previous.requiredItems) };
+      }
+      if (key === "suggestedItems") {
+        return { ...previous, suggestedItems: update(previous.suggestedItems) };
+      }
+      return { ...previous, importantLoot: update(previous.importantLoot) };
+    });
+  }
+
+  function addItemToList(key: ItemListKey, item: ItemRef) {
+    updateItemList(key, (items) =>
+      items.some((existing) => existing.id === item.id) ? items : [...items, item]
+    );
+  }
+
+  function removeItemFromList(key: ItemListKey, index: number) {
+    updateItemList(key, (items) => items.filter((_, position) => position !== index));
   }
 
   function updateMonster(index: number, monster: Monster) {
@@ -482,6 +553,85 @@ export function EditSpotPage() {
           </section>
 
           <section className="section form-section">
+            <div className="section-head">
+              <h2>Skill requirements</h2>
+              <div className="section-actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={addSkillRequirement}
+                  disabled={form.skillRequirements.length >= skills.length}
+                >
+                  Add requirement
+                </button>
+              </div>
+            </div>
+            <div className="panel form-panel">
+              {form.skillRequirements.length > 0 ? (
+                <div className="skill-requirement-list">
+                  {form.skillRequirements.map((requirement, index) => (
+                    <div key={index} className="skill-requirement-row">
+                      <select
+                        aria-label="Skill"
+                        value={requirement.skill}
+                        onChange={(event) =>
+                          updateSkillRequirement(index, { skill: event.target.value })
+                        }
+                      >
+                        {skills.map((skill) => (
+                          <option
+                            key={skill.id}
+                            value={skill.id}
+                            disabled={
+                              skill.id !== requirement.skill &&
+                              form.skillRequirements.some(
+                                (other) => other.skill === skill.id
+                              )
+                            }
+                          >
+                            {skill.name}
+                          </option>
+                        ))}
+                      </select>
+                      <label className="skill-level-field">
+                        <span>Level</span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={100}
+                          value={requirement.level}
+                          onChange={(event) =>
+                            updateSkillRequirement(index, {
+                              level: event.target.value.trim() === ""
+                                ? 0
+                                : Number(event.target.value)
+                            })
+                          }
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => removeSkillRequirement(index)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">
+                  No skill requirements yet. Add a profession or skill level needed to farm this
+                  spot.
+                </p>
+              )}
+              <p className="field-hint">
+                Use this for profession nodes and gated routes, such as Foraging 70 or Mining 50.
+              </p>
+            </div>
+          </section>
+
+          <section className="section form-section">
             <h2>Levels</h2>
             <div className="panel form-panel">
               <div className="form-grid form-grid-4">
@@ -572,6 +722,36 @@ export function EditSpotPage() {
               </Field>
             </div>
           </section>
+
+          <ItemListEditor
+            title="Required items"
+            emptyText="No required items yet. Add keys, tools or consumables needed to farm this spot."
+            hint="Items a player must bring or have on hand before starting this spot."
+            items={form.requiredItems}
+            onAdd={(item) => addItemToList("requiredItems", item)}
+            onRemove={(index) => removeItemFromList("requiredItems", index)}
+            onBrowse={() => setItemPickerTarget("requiredItems")}
+          />
+
+          <ItemListEditor
+            title="Suggested items"
+            emptyText="No suggested items yet. Add consumables, gear or utilities that help here."
+            hint="Items that make the farm smoother, safer or more rewarding, but are not mandatory."
+            items={form.suggestedItems}
+            onAdd={(item) => addItemToList("suggestedItems", item)}
+            onRemove={(index) => removeItemFromList("suggestedItems", index)}
+            onBrowse={() => setItemPickerTarget("suggestedItems")}
+          />
+
+          <ItemListEditor
+            title="Important loot"
+            emptyText="No important loot yet. Browse the item catalog for drops and materials, or add a custom item below."
+            hint="Drops, reagents and materials worth listing as rewards on the spot page."
+            items={form.importantLoot}
+            onAdd={(item) => addItemToList("importantLoot", item)}
+            onRemove={(index) => removeItemFromList("importantLoot", index)}
+            onBrowse={() => setItemPickerTarget("importantLoot")}
+          />
 
           <section className="section form-section">
             <div className="section-head">
@@ -740,6 +920,24 @@ export function EditSpotPage() {
             onAdd={addLibraryMonster}
             onAddMany={addLibraryMonsters}
             onClose={() => setLibraryOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {itemPickerTarget && (
+        <Suspense
+          fallback={
+            <div className="modal-backdrop">
+              <div className="modal loading-modal">Loading item catalog...</div>
+            </div>
+          }
+        >
+          <ItemPicker
+            open
+            title={itemPickerTitles[itemPickerTarget]}
+            selected={form[itemPickerTarget]}
+            onAdd={(item) => addItemToList(itemPickerTarget, item)}
+            onClose={() => setItemPickerTarget(null)}
           />
         </Suspense>
       )}

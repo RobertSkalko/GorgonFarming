@@ -1,4 +1,4 @@
-import { elementById, tagById } from "./config";
+import { elementById, rewardById, skillById, tagById } from "./config";
 import type { Spot } from "./schema";
 
 export type Filters = {
@@ -42,8 +42,15 @@ export function applyFilters(spots: Spot[], filters: Filters): Spot[] {
         spot.location ?? "",
         spot.description,
         ...spot.tags.map((id) => tagById.get(id)?.label ?? id),
+        ...spot.rewards.map((id) => rewardById.get(id)?.label ?? id),
         ...spot.weakness.map((id) => elementById.get(id)?.name ?? id),
-        ...spot.resistance.map((id) => elementById.get(id)?.name ?? id)
+        ...spot.resistance.map((id) => elementById.get(id)?.name ?? id),
+        ...spot.skillRequirements.map(
+          (requirement) => skillById.get(requirement.skill)?.name ?? requirement.skill
+        ),
+        ...spot.requiredItems.map((item) => item.name),
+        ...spot.suggestedItems.map((item) => item.name),
+        ...spot.importantLoot.map((item) => item.name)
       ]
         .join(" ")
         .toLowerCase();

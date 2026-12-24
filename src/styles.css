@@ -735,6 +735,25 @@ main {
   font-weight: 600;
 }
 
+.spot-card-req {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.spot-card-req-label {
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .spot-card-weakness {
   display: flex;
   align-items: center;
@@ -1173,6 +1192,123 @@ main {
   font-size: 12px;
 }
 
+.skill-requirements-panel {
+  padding: 16px 18px;
+}
+
+.skill-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-requirement-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px 5px 12px;
+  border: 1px solid rgba(227, 154, 74, 0.32);
+  border-radius: 999px;
+  background: rgba(227, 154, 74, 0.08);
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.skill-requirement-name {
+  font-weight: 600;
+}
+
+.skill-requirement-level {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(227, 154, 74, 0.16);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.skill-requirements-panel .section-note {
+  margin: 12px 0 0;
+}
+
+.loot-panel {
+  padding: 14px 15px;
+}
+
+.bring-panel {
+  display: grid;
+  gap: 14px;
+  padding: 14px 15px;
+}
+
+.bring-group + .bring-group {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.bring-group h3 {
+  margin-bottom: 8px;
+  color: var(--dim);
+  font-family: "Inter", sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bring-group.is-required h3 {
+  color: var(--accent);
+}
+
+.bring-group.is-suggested h3 {
+  color: var(--green);
+}
+
+.bring-group .muted {
+  font-size: 12px;
+}
+
+.loot-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loot-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.loot-item > span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.item-icon {
+  flex: none;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.item-icon-fallback {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--panel-3);
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
 .preset-hero {
   padding: 20px 0 4px;
 }
@@ -1560,6 +1696,117 @@ main {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
+}
+
+.skill-requirement-list {
+  display: grid;
+  gap: 8px;
+}
+
+.skill-requirement-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.skill-requirement-row select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.skill-level-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.skill-level-field input {
+  width: 68px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.loot-editor-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loot-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.loot-editor-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.loot-editor-info strong {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.loot-editor-info span {
+  color: var(--dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+}
+
+.loot-custom-row {
+  display: flex;
+  gap: 8px;
+}
+
+.loot-custom-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.loot-custom-row input:focus {
+  border-color: rgba(227, 154, 74, 0.6);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(227, 154, 74, 0.1);
+}
+
+.loot-custom-row .btn {
+  flex: none;
 }
 
 .form-grid {
@@ -2426,6 +2673,14 @@ main {
   max-width: 880px;
 }
 
+.item-picker {
+  max-width: 700px;
+}
+
+.library-filters.item-picker-filters {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .loading-modal {
   max-width: 320px;
   padding: 24px;
@@ -2750,6 +3005,22 @@ main {
 
   .spell-editor-name {
     grid-column: 1 / -1;
+  }
+
+  .skill-requirement-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .skill-requirement-row select {
+    grid-column: 1 / -1;
+  }
+
+  .loot-custom-row {
+    flex-wrap: wrap;
+  }
+
+  .loot-custom-row input {
+    flex-basis: 100%;
   }
 }
 

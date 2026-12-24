@@ -4,6 +4,7 @@ import {
   mobTypeById,
   preparationById,
   rewardById,
+  skillById,
   tagById
 } from "./config";
 import type { Spot } from "./schema";
@@ -23,6 +24,39 @@ export function referenceIssues(spot: Spot): string[] {
   unknownIds(spot.weakness, elementById, "Weakness");
   unknownIds(spot.resistance, elementById, "Resistance");
   unknownIds(spot.incoming, elementById, "Incoming damage");
+
+  const skillIds = new Set<string>();
+  for (const requirement of spot.skillRequirements) {
+    if (!skillById.has(requirement.skill)) {
+      issues.push(`Skill requirements: unknown skill "${requirement.skill}"`);
+    }
+    if (skillIds.has(requirement.skill)) {
+      issues.push(`Skill requirements: duplicate skill "${requirement.skill}"`);
+    }
+    skillIds.add(requirement.skill);
+  }
+
+  const itemLists: [string, Spot["importantLoot"]][] = [
+    ["Required items", spot.requiredItems],
+    ["Suggested items", spot.suggestedItems],
+    ["Important loot", spot.importantLoot]
+  ];
+
+  for (const [label, items] of itemLists) {
+    const itemIds = new Set<string>();
+    for (const item of items) {
+      if (itemIds.has(item.id)) {
+        issues.push(`${label}: duplicate item "${item.id}"`);
+      }
+      itemIds.add(item.id);
+    }
+  }
+
+  for (const item of spot.requiredItems) {
+    if (spot.suggestedItems.some((suggested) => suggested.id === item.id)) {
+      issues.push(`Items to bring: "${item.name}" is listed as both required and suggested`);
+    }
+  }
 
   const monsterIds = new Set<string>();
   for (const monster of spot.monsters) {

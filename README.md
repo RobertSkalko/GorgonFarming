@@ -21,9 +21,9 @@ The build output in `dist/` is a static site. Routing uses the URL hash, so it w
 ## What is in the box
 
 - **Spot browser** with search, tag filters, mob level range, solo level, and a "weak to damage" filter for build-specific farming.
-- **Spot pages** with tags, mob/recommended levels, mob types, preparation tier, extra preparation, inventory tier, rewards, description, a full 12-element damage profile, incoming damage types, and a monster list with levels, resists, weaknesses and spells.
+- **Spot pages** with tags, mob/recommended levels, mob types, skill requirements, preparation tier, extra preparation, inventory tier, required and suggested items to bring, rewards, important loot with item icons, description, a full 12-element damage profile, incoming damage types, and a monster list with levels, resists, weaknesses and spells.
 - **Preparation and inventory references** with Light, Medium and Heavy tiers and the spots that use each one.
-- **Editor** that validates entries against a shared schema, previews the JSON live, imports existing entries, saves local drafts, and exports a JSON file ready to commit. It also includes a browsable monster library and one-click damage profile suggestions.
+- **Editor** that validates entries against a shared schema, previews the JSON live, imports existing entries, saves local drafts, and exports a JSON file ready to commit. It also includes skill requirement rows, searchable item catalog lists for required items, suggested items and important loot, a browsable monster library and one-click damage profile suggestions.
 - **Shareable links** such as `/#/spots/wolf-caves` and `/#/preparation/medium`.
 
 ## Adding a grindspot
@@ -41,10 +41,26 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
   "recommendedLevels": { "group": 40, "solo": 60 },
   "mobTypes": ["normal", "elite", "boss"],
   "availability": { "always": true, "restrictions": "" },
+  "skillRequirements": [
+    { "skill": "skinning", "level": 45 },
+    { "skill": "butchering", "level": 40 }
+  ],
   "preparation": "medium",
   "extraPreparation": "Cold weather gear, a fear break and something for disease.",
   "inventory": "medium",
+  "requiredItems": [
+    { "id": "item_4402", "name": "Basic Skinning Knife", "iconId": 5169 },
+    { "id": "item_4451", "name": "Butcher Knife", "iconId": 5401 }
+  ],
+  "suggestedItems": [
+    { "id": "item_15017", "name": "Cold Resistance Potion", "iconId": 5153 },
+    { "id": "item_1120", "name": "Fear Oil", "iconId": 5192 }
+  ],
   "rewards": ["loot", "xp", "skins"],
+  "importantLoot": [
+    { "id": "item_17207", "name": "Trophy Wolf Skin", "iconId": 5083 },
+    { "id": "item_1255", "name": "Wolf Teeth", "iconId": 5639 }
+  ],
   "description": "A dungeon in the Kur Mountains built around packs of wolves and their kin.",
   "weakness": ["fire", "slashing"],
   "resistance": ["cold"],
@@ -63,10 +79,14 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
 | `recommendedLevels` | `solo` and/or `group`; use `null` or omit when not suitable. |
 | `mobTypes` | Any of the ids in `src/data/mobTypes.json`. |
 | `availability` | `always` plus optional `restrictions` text for event-only, seasonal or quest-gated spots. |
+| `skillRequirements` | Optional list of `{ skill, level }` pairs; `skill` is an id from `src/data/skills.json` and `level` is 1-100. |
 | `preparation` | Id from `src/data/preparation.json`. |
 | `extraPreparation` | Free text for anything the tier does not cover. |
 | `inventory` | Id from `src/data/inventory.json`. |
+| `requiredItems` | Optional list of `{ id, name, iconId }` items players must bring or have on hand. |
+| `suggestedItems` | Optional list of `{ id, name, iconId }` items that help but are not mandatory. |
 | `rewards` | Any of the ids in `src/data/rewards.json`. |
+| `importantLoot` | Optional list of `{ id, name, iconId }` items displayed as the spot's important loot. |
 | `description` | Free text. Line breaks are preserved. |
 | `weakness` | Damage type ids the mobs are weak to. Shown green with a plus. |
 | `resistance` | Damage type ids the mobs resist. Shown red with a minus. |
@@ -76,6 +96,8 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
 Damage type ids come from `src/data/elements.json`: `slashing`, `piercing`, `crushing`, `fire`, `cold`, `electricity`, `trauma`, `poison`, `psychic`, `acid`, `nature`, `darkness`.
 
 Spots default to always available. Turn that off in the editor and describe the restriction, such as an event window, season, quest prerequisite or access key.
+
+Skill requirements are meant for profession nodes and gated routes, such as Foraging 70 or Mining 50. `requiredItems` are the keys, tools or consumables needed to run the spot; `suggestedItems` are helpful extras such as resistance potions, fear breaks or healing supplies. `importantLoot` entries are the drops, reagents or materials worth listing on the spot page. Pick catalog items in the editor to capture their `id`, `name` and `iconId`, or add a custom item by name (it falls back to an initials badge). The editor flags an item that appears in both the required and suggested lists.
 
 The six bundled spots are sample content and are meant to be replaced with real entries.
 
@@ -128,11 +150,21 @@ The wiki does not publish an exact level for every monster, so library levels ar
 
 **Suggest from monsters** weights every monster by its `count`. Elements they are weak to become the spot's weakness list, elements they resist become the resistance list, and damaging spell elements become the incoming damage list. Weights are compared against the strongest signal for that list; anything below 25% of it is shown as minor and left out of the applied profile. Mixed signals are called out before anything is saved.
 
+### Item and skill catalogs
+
+The editor's **Browse items** button searches `src/data/items.json`, a catalog of over 11,000 Project: Gorgon items with `id`, `name` and `iconId`. Skill requirement rows use the full skill list in `src/data/skills.json`. Both files come from the public CDN (`skills.json` and `items.json`). Refresh them with:
+
+```bash
+npm run sync:reference
+```
+
+The CDN exposes item icons at `https://cdn.projectgorgon.com/v492/icons/icon_{IconId}.png` (verified against the live CDN), so important loot can show real item art without bundling thousands of image files. If an icon fails to load, the page falls back to an initials badge.
+
 ## Editor and drafts
 
 Open `/#/editor` to create, edit, import or export entries. Drafts are stored in the browser (`localStorage`) so you can iterate without a backend. A draft with the same id as a bundled spot overrides it locally; export the file and commit it to `src/data/spots/` to publish.
 
-Imports are validated against the schema in `src/lib/schema.ts`, including checks that every referenced tag, element, reward and preset id exists.
+Imports are validated against the schema in `src/lib/schema.ts`, including checks that every referenced tag, element, reward, skill and preset id exists, and that monster, item and skill entries are not duplicated.
 
 ## Icons
 
@@ -140,12 +172,16 @@ Element icons are stored in `public/icons/elements` and were taken from the [Pro
 
 Grindspot icons go in `public/icons/spots`. Set the entry's `icon` field to the filename, for example `wolf-caves.png`. Missing files fall back to a generated initials badge.
 
+Item icons come from the Project: Gorgon CDN using each item's `iconId`, for example `https://cdn.projectgorgon.com/v492/icons/icon_5009.png`. Catalog items store the `iconId`; custom items leave it `null` and show an initials badge. If the CDN image fails to load, the same badge is used.
+
 ## Customizing the catalogs
 
 Everything in `src/data` is plain JSON:
 
 - `elements.json` defines the damage types, their groups and icon files.
 - `tags.json`, `mobTypes.json` and `rewards.json` define the selectable labels.
+- `skills.json` lists selectable skills for skill requirements.
+- `items.json` is the searchable item catalog for important loot.
 - `preparation.json` and `inventory.json` define the Light, Medium and Heavy tiers, their inheritance chain and item lists.
 
 Adding an element or preset there makes it available to the browser, filters and editor automatically.

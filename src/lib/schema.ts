@@ -78,6 +78,24 @@ export const availabilitySchema = z
     }
   });
 
+export const skillRequirementSchema = z
+  .object({
+    skill: z.string().min(1, "Choose a skill"),
+    level: z.number().int().min(1, "Level must be at least 1").max(100, "Level cannot exceed 100")
+  })
+  .strict();
+
+export const itemRefSchema = z
+  .object({
+    id: z
+      .string()
+      .min(1, "An item id is required")
+      .regex(/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/, "Use lowercase letters, numbers, underscores and dashes"),
+    name: z.string().min(1, "An item name is required"),
+    iconId: z.number().int().min(1).nullable().default(null)
+  })
+  .strict();
+
 export const spotSchema = z
   .object({
     id: z
@@ -97,10 +115,14 @@ export const spotSchema = z
       .strict(),
     mobTypes: z.array(z.string()).default([]),
     availability: availabilitySchema.default({ always: true, restrictions: "" }),
+    skillRequirements: z.array(skillRequirementSchema).default([]),
     preparation: z.string().min(1, "Choose a preparation preset"),
     extraPreparation: optionalText,
     inventory: z.string().min(1, "Choose an inventory preset"),
+    requiredItems: z.array(itemRefSchema).default([]),
+    suggestedItems: z.array(itemRefSchema).default([]),
     rewards: z.array(z.string()).default([]),
+    importantLoot: z.array(itemRefSchema).default([]),
     monsters: z.array(monsterSchema).default([]),
     description: z.string().min(1, "A description is required"),
     weakness: z.array(z.string()).default([]),
@@ -110,6 +132,8 @@ export const spotSchema = z
   .strict();
 
 export type Spot = z.infer<typeof spotSchema>;
+export type SkillRequirement = z.infer<typeof skillRequirementSchema>;
+export type ItemRef = z.infer<typeof itemRefSchema>;
 
 export function blankSpot(): Spot {
   return {
@@ -122,10 +146,14 @@ export function blankSpot(): Spot {
     recommendedLevels: { solo: null, group: null },
     mobTypes: [],
     availability: { always: true, restrictions: "" },
+    skillRequirements: [],
     preparation: "light",
     extraPreparation: "",
     inventory: "light",
+    requiredItems: [],
+    suggestedItems: [],
     rewards: [],
+    importantLoot: [],
     monsters: [],
     description: "",
     weakness: [],

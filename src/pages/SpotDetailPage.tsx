@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ElementChip } from "../components/ElementChip";
+import { ItemIcon } from "../components/ItemIcon";
 import { SpotIcon } from "../components/SpotIcon";
 import { TagChip } from "../components/TagChip";
 import {
@@ -9,7 +10,8 @@ import {
   inventoryById,
   mobTypeById,
   preparationById,
-  rewardById
+  rewardById,
+  skillById
 } from "../lib/config";
 import { useCatalog } from "../lib/drafts";
 import { spellKindLabels } from "../lib/spellKinds";
@@ -140,6 +142,27 @@ export function SpotDetailPage() {
               </p>
             </div>
           </section>
+
+          {spot.skillRequirements.length > 0 && (
+            <section className="section">
+              <h2>Skill requirements</h2>
+              <div className="panel skill-requirements-panel">
+                <div className="skill-chip-list">
+                  {spot.skillRequirements.map((requirement) => (
+                    <span key={requirement.skill} className="skill-requirement-chip">
+                      <span className="skill-requirement-name">
+                        {skillById.get(requirement.skill)?.name ?? requirement.skill}
+                      </span>
+                      <span className="skill-requirement-level">{requirement.level}+</span>
+                    </span>
+                  ))}
+                </div>
+                <p className="section-note">
+                  Bring these skill levels to work the nodes or routes at this spot.
+                </p>
+              </div>
+            </section>
+          )}
 
           <section className="section">
             <div className="section-head">
@@ -326,6 +349,42 @@ export function SpotDetailPage() {
           </section>
 
           <section className="section section-tight">
+            <h2>Items to bring</h2>
+            <div className="panel bring-panel">
+              <div className="bring-group is-required">
+                <h3>Required</h3>
+                {spot.requiredItems.length > 0 ? (
+                  <ul className="loot-list">
+                    {spot.requiredItems.map((item) => (
+                      <li key={item.id} className="loot-item">
+                        <ItemIcon iconId={item.iconId} name={item.name} size={28} />
+                        <span>{item.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">Nothing required.</p>
+                )}
+              </div>
+              <div className="bring-group is-suggested">
+                <h3>Suggested</h3>
+                {spot.suggestedItems.length > 0 ? (
+                  <ul className="loot-list">
+                    {spot.suggestedItems.map((item) => (
+                      <li key={item.id} className="loot-item">
+                        <ItemIcon iconId={item.iconId} name={item.name} size={28} />
+                        <span>{item.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">No suggestions yet.</p>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="section section-tight">
             <h2>Notable rewards</h2>
             <div className="panel">
               {spot.rewards.length > 0 ? (
@@ -338,6 +397,24 @@ export function SpotDetailPage() {
                 </div>
               ) : (
                 <p className="muted">No rewards recorded yet.</p>
+              )}
+            </div>
+          </section>
+
+          <section className="section section-tight">
+            <h2>Important loot</h2>
+            <div className="panel loot-panel">
+              {spot.importantLoot.length > 0 ? (
+                <ul className="loot-list">
+                  {spot.importantLoot.map((item) => (
+                    <li key={item.id} className="loot-item">
+                      <ItemIcon iconId={item.iconId} name={item.name} size={34} />
+                      <span>{item.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">No important loot recorded yet.</p>
               )}
             </div>
           </section>

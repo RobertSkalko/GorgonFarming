@@ -47,7 +47,7 @@ export function HomePage() {
           </svg>
           <input
             type="search"
-            placeholder="Search spots, locations, rewards, damage types"
+            placeholder="Search spots, locations, skills, loot, damage types"
             value={filters.query}
             onChange={(event) => setFilters({ ...filters, query: event.target.value })}
           />

@@ -8,10 +8,27 @@
   "recommendedLevels": { "group": null, "solo": 20 },
   "mobTypes": ["normal", "elite"],
   "availability": { "always": true, "restrictions": "" },
+  "skillRequirements": [
+    { "skill": "foraging", "level": 15 },
+    { "skill": "skinning", "level": 15 }
+  ],
   "preparation": "light",
   "extraPreparation": "An antidote for poison stacks if you plan to stay for the whole loop.",
   "inventory": "light",
+  "requiredItems": [
+    { "id": "item_15002", "name": "Poison Resistance Potion", "iconId": 5155 }
+  ],
+  "suggestedItems": [
+    { "id": "item_4201", "name": "Simple First Aid Kit", "iconId": 5060 },
+    { "id": "item_104", "name": "Healing Potion", "iconId": 5955 }
+  ],
   "rewards": ["loot", "xp", "skins"],
+  "importantLoot": [
+    { "id": "item_12558", "name": "Basic Spider Silk", "iconId": 5553 },
+    { "id": "item_12559", "name": "Spider Silk", "iconId": 5554 },
+    { "id": "item_1018", "name": "Giant Spider Leg", "iconId": 6967 },
+    { "id": "item_19443", "name": "Egg-Laying Spider Blood", "iconId": 5436 }
+  ],
   "description": "A shallow web-choked hollow that makes a comfortable first daily route. Spiders come in small clusters and telegraph their poison bites, so a patient solo player can clear the loop without much downtime. The elite broodmother near the back is the only real gear check.",
   "weakness": ["fire", "crushing"],
   "resistance": ["poison"],
