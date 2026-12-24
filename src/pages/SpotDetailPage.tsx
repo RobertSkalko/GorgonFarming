@@ -15,8 +15,18 @@ import {
   skillById
 } from "../lib/config";
 import { useCatalog } from "../lib/drafts";
+import {
+  elementTierClassName,
+  elementTierLabels,
+  getSpotTier,
+  monsterTierFields
+} from "../lib/elementTiers";
+import type { ElementTier } from "../lib/schema";
 import { spellKindLabels } from "../lib/spellKinds";
 import { copyText, levelRange } from "../lib/utils";
+
+const weakTierRows: ElementTier[] = ["veryWeak", "weak"];
+const resistTierRows: ElementTier[] = ["resist", "veryResist", "immune"];
 
 export function SpotDetailPage() {
   const { id } = useParams();
@@ -170,10 +180,19 @@ export function SpotDetailPage() {
               <h2>Damage profile</h2>
               <div className="legend">
                 <span className="legend-item">
-                  <span className="legend-swatch is-weak">+</span> Weak, bring it
+                  <span className="legend-swatch is-weak">+</span> Weak
                 </span>
                 <span className="legend-item">
-                  <span className="legend-swatch is-resist">&#8722;</span> Resistant, avoid
+                  <span className="legend-swatch is-very-weak">++</span> Very weak
+                </span>
+                <span className="legend-item">
+                  <span className="legend-swatch is-resist">&#8722;</span> Resistant
+                </span>
+                <span className="legend-item">
+                  <span className="legend-swatch is-very-resist">&#8722;&#8722;</span> Very resistant
+                </span>
+                <span className="legend-item">
+                  <span className="legend-swatch is-immune">&#10005;</span> Immune
                 </span>
               </div>
             </div>
@@ -188,13 +207,7 @@ export function SpotDetailPage() {
                         <ElementChip
                           key={element.id}
                           id={element.id}
-                          state={
-                            spot.weakness.includes(element.id)
-                              ? "weak"
-                              : spot.resistance.includes(element.id)
-                                ? "resist"
-                                : "neutral"
-                          }
+                          state={getSpotTier(spot, element.id) ?? "neutral"}
                         />
                       ))}
                   </div>
@@ -255,11 +268,29 @@ export function SpotDetailPage() {
                       <div className="monster-detail-grid">
                         <div className="monster-detail-block">
                           <h4>Weak to</h4>
-                          {monster.weakness.length > 0 ? (
-                            <div className="monster-chip-row">
-                              {monster.weakness.map((element) => (
-                                <ElementChip key={element} id={element} state="weak" />
-                              ))}
+                          {weakTierRows.some(
+                            (tier) => monster[monsterTierFields[tier]].length > 0
+                          ) ? (
+                            <div className="monster-tier-list">
+                              {weakTierRows.map((tier) => {
+                                const ids = monster[monsterTierFields[tier]];
+                                if (ids.length === 0) return null;
+                                return (
+                                  <div
+                                    key={tier}
+                                    className={`monster-tier-row ${elementTierClassName(tier)}`}
+                                  >
+                                    <span className="monster-tier-label">
+                                      {elementTierLabels[tier]}
+                                    </span>
+                                    <div className="monster-chip-row">
+                                      {ids.map((element) => (
+                                        <ElementChip key={element} id={element} state={tier} />
+                                      ))}
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           ) : (
                             <p className="muted">Nothing recorded.</p>
@@ -267,11 +298,29 @@ export function SpotDetailPage() {
                         </div>
                         <div className="monster-detail-block">
                           <h4>Resists</h4>
-                          {monster.resists.length > 0 ? (
-                            <div className="monster-chip-row">
-                              {monster.resists.map((element) => (
-                                <ElementChip key={element} id={element} state="resist" />
-                              ))}
+                          {resistTierRows.some(
+                            (tier) => monster[monsterTierFields[tier]].length > 0
+                          ) ? (
+                            <div className="monster-tier-list">
+                              {resistTierRows.map((tier) => {
+                                const ids = monster[monsterTierFields[tier]];
+                                if (ids.length === 0) return null;
+                                return (
+                                  <div
+                                    key={tier}
+                                    className={`monster-tier-row ${elementTierClassName(tier)}`}
+                                  >
+                                    <span className="monster-tier-label">
+                                      {elementTierLabels[tier]}
+                                    </span>
+                                    <div className="monster-chip-row">
+                                      {ids.map((element) => (
+                                        <ElementChip key={element} id={element} state={tier} />
+                                      ))}
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           ) : (
                             <p className="muted">Nothing recorded.</p>

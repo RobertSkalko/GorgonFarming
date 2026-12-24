@@ -31,6 +31,9 @@
   ],
   "description": "A shallow web-choked hollow that makes a comfortable first daily route. Spiders come in small clusters and telegraph their poison bites, so a patient solo player can clear the loop without much downtime. The elite broodmother near the back is the only real gear check.",
   "weakness": ["fire", "crushing"],
+  "veryWeakness": [],
   "resistance": ["poison"],
+  "veryResistance": [],
+  "immune": [],
   "incoming": ["poison", "piercing", "acid"]
 }

@@ -1,11 +1,9 @@
 import { elements } from "../lib/config";
+import { getMonsterTier, withMonsterTier } from "../lib/elementTiers";
 import type { Monster, MonsterSpell, SpellKind } from "../lib/schema";
 import { spellKindLabels } from "../lib/spellKinds";
 import { ElementIcon } from "./ElementIcon";
-
-function toggleElement(list: string[], id: string): string[] {
-  return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
-}
+import { ElementTierSelector } from "./ElementTierSelector";
 
 export function MonsterEditor({
   monster,
@@ -117,17 +115,9 @@ export function MonsterEditor({
       </div>
 
       <div className="monster-editor-elements">
-        <MonsterElementRow
-          label="Weak to"
-          tone="weak"
-          selected={monster.weakness}
-          onToggle={(id) => update("weakness", toggleElement(monster.weakness, id))}
-        />
-        <MonsterElementRow
-          label="Resists"
-          tone="resist"
-          selected={monster.resists}
-          onToggle={(id) => update("resists", toggleElement(monster.resists, id))}
+        <ElementTierSelector
+          getTier={(id) => getMonsterTier(monster, id)}
+          onChange={(id, tier) => onChange(withMonsterTier(monster, id, tier))}
         />
       </div>
 
@@ -195,38 +185,5 @@ export function MonsterEditor({
         </div>
       </details>
     </article>
-  );
-}
-
-function MonsterElementRow({
-  label,
-  tone,
-  selected,
-  onToggle
-}: {
-  label: string;
-  tone: "weak" | "resist";
-  selected: string[];
-  onToggle: (id: string) => void;
-}) {
-  return (
-    <div className={`monster-element-row is-${tone}`}>
-      <span className="monster-element-label">{label}</span>
-      <div className="element-mini-grid">
-        {elements.map((element) => (
-          <button
-            key={element.id}
-            type="button"
-            className="element-mini-toggle"
-            aria-pressed={selected.includes(element.id)}
-            aria-label={`${label}: ${element.name}`}
-            title={element.name}
-            onClick={() => onToggle(element.id)}
-          >
-            <ElementIcon id={element.id} size={18} />
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }

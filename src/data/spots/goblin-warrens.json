@@ -26,6 +26,9 @@
   ],
   "description": "A dense open-world camp of goblins just outside the main roads. Pulls are close together, so the danger comes from adds rather than single hard hits. Good early money and a steady supply of salvage for a solo player who respects the patrol routes.",
   "weakness": ["fire", "slashing"],
+  "veryWeakness": [],
   "resistance": [],
+  "veryResistance": [],
+  "immune": [],
   "incoming": ["slashing", "piercing", "fire"]
 }

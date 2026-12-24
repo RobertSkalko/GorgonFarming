@@ -1,10 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { elementById } from "../lib/config";
+import {
+  elementTierClassName,
+  monsterTierElements,
+  monsterTierFields
+} from "../lib/elementTiers";
 import { monsterAreas, monsterLibrary } from "../lib/monsterLibrary";
-import type { Monster, MonsterLibraryEntry } from "../lib/schema";
+import type { ElementTier, Monster, MonsterLibraryEntry } from "../lib/schema";
 import { ElementIcon } from "./ElementIcon";
 
 const PAGE_SIZE = 80;
+
+const libraryTierGroups: { tier: ElementTier; label: string }[] = [
+  { tier: "veryWeak", label: "Very weak" },
+  { tier: "weak", label: "Weak" },
+  { tier: "resist", label: "Resistant" },
+  { tier: "veryResist", label: "Very resistant" },
+  { tier: "immune", label: "Immune" }
+];
 
 export function MonsterLibrary({
   open,
@@ -71,8 +84,7 @@ export function MonsterLibrary({
         entry.name,
         entry.area,
         entry.mobType ?? "",
-        ...entry.weakness.map((id) => elementById.get(id)?.name ?? id),
-        ...entry.resists.map((id) => elementById.get(id)?.name ?? id),
+        ...monsterTierElements(entry).map((id) => elementById.get(id)?.name ?? id),
         ...entry.spells.map((spell) => `${spell.name} ${spell.kind} ${spell.element ?? ""}`)
       ]
         .join(" ")
@@ -233,23 +245,22 @@ function LibraryRow({
           {entry.spells.length === 1 ? "spell" : "spells"}
         </p>
         <div className="library-elements">
-          {entry.weakness.length > 0 && (
-            <span className="library-element-group is-weak">
-              <span className="library-element-label">Weak</span>
-              {entry.weakness.map((id) => (
-                <MiniElement key={id} id={id} />
-              ))}
-            </span>
-          )}
-          {entry.resists.length > 0 && (
-            <span className="library-element-group is-resist">
-              <span className="library-element-label">Resists</span>
-              {entry.resists.map((id) => (
-                <MiniElement key={id} id={id} />
-              ))}
-            </span>
-          )}
-          {entry.weakness.length === 0 && entry.resists.length === 0 && (
+          {libraryTierGroups.map(({ tier, label }) => {
+            const ids = entry[monsterTierFields[tier]];
+            if (ids.length === 0) return null;
+            return (
+              <span
+                key={tier}
+                className={`library-element-group ${elementTierClassName(tier)}`}
+              >
+                <span className="library-element-label">{label}</span>
+                {ids.map((id) => (
+                  <MiniElement key={id} id={id} />
+                ))}
+              </span>
+            );
+          })}
+          {monsterTierElements(entry).length === 0 && (
             <span className="library-element-label">No elemental data</span>
           )}
         </div>

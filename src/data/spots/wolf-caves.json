@@ -59,16 +59,20 @@
       "name": "Acclimated Mantis",
       "level": 45,
       "count": 1,
-      "resists": [
-        "slashing",
-        "psychic",
-        "nature",
-        "poison",
-        "trauma"
-      ],
       "weakness": [
         "cold"
       ],
+      "veryWeakness": [],
+      "resists": [
+        "slashing",
+        "poison",
+        "trauma"
+      ],
+      "veryResists": [
+        "psychic",
+        "nature"
+      ],
+      "immune": [],
       "spells": [
         {
           "name": "Mantis Blast",
@@ -92,15 +96,18 @@
       "name": "Bloodthirsty Werewolf",
       "level": 45,
       "count": 15,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "cold",
         "electricity"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -134,15 +141,18 @@
       "name": "Blue Drakeworm",
       "level": 45,
       "count": 1,
-      "resists": [
-        "cold",
-        "electricity"
-      ],
       "weakness": [
         "slashing",
         "fire",
         "darkness"
       ],
+      "veryWeakness": [],
+      "resists": [],
+      "veryResists": [
+        "cold",
+        "electricity"
+      ],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -181,13 +191,6 @@
       "name": "Completely Normal Fox",
       "level": 45,
       "count": 1,
-      "resists": [
-        "crushing",
-        "slashing",
-        "piercing",
-        "poison",
-        "trauma"
-      ],
       "weakness": [
         "fire",
         "cold",
@@ -195,6 +198,16 @@
         "nature",
         "electricity"
       ],
+      "veryWeakness": [],
+      "resists": [
+        "crushing",
+        "slashing",
+        "piercing",
+        "poison",
+        "trauma"
+      ],
+      "veryResists": [],
+      "immune": [],
       "spells": []
     },
     {
@@ -202,15 +215,18 @@
       "name": "Crazed Alpha",
       "level": 45,
       "count": 15,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "cold",
         "electricity"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -244,15 +260,18 @@
       "name": "Deinonychus",
       "level": 45,
       "count": 1,
-      "resists": [
-        "psychic",
-        "poison"
-      ],
       "weakness": [
         "crushing",
         "cold",
         "trauma"
       ],
+      "veryWeakness": [],
+      "resists": [
+        "psychic",
+        "poison"
+      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Dinobite",
@@ -281,17 +300,19 @@
       "name": "Impregnesnail",
       "level": 45,
       "count": 1,
-      "resists": [
-        "slashing",
-        "acid",
-        "fire",
-        "cold",
-        "electricity"
-      ],
       "weakness": [
         "cold",
         "electricity"
       ],
+      "veryWeakness": [],
+      "resists": [
+        "slashing",
+        "fire"
+      ],
+      "veryResists": [
+        "acid"
+      ],
+      "immune": [],
       "spells": [
         {
           "name": "Snail Rage",
@@ -315,16 +336,19 @@
       "name": "Injector Beast",
       "level": 45,
       "count": 1,
-      "resists": [
-        "crushing",
-        "slashing",
-        "psychic"
-      ],
       "weakness": [
         "piercing",
         "fire",
         "cold"
       ],
+      "veryWeakness": [],
+      "resists": [
+        "crushing",
+        "slashing",
+        "psychic"
+      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Injector Bug Bite",
@@ -353,15 +377,18 @@
       "name": "Insane Archer",
       "level": 45,
       "count": 1,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "fire",
         "cold"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Angry",
@@ -390,15 +417,18 @@
       "name": "Insane Matriarch",
       "level": 45,
       "count": 15,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "cold",
         "electricity"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -432,15 +462,18 @@
       "name": "Insatiable Werewolf",
       "level": 45,
       "count": 15,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "cold",
         "electricity"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -474,15 +507,18 @@
       "name": "Karnag The Imaginary Wolf",
       "level": 45,
       "count": 1,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "cold",
         "electricity"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -521,15 +557,18 @@
       "name": "Lunatic Archer",
       "level": 45,
       "count": 1,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "fire",
         "cold"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Angry",
@@ -558,16 +597,19 @@
       "name": "Lycanthrope Illusionist",
       "level": 45,
       "count": 1,
-      "resists": [
-        "slashing",
-        "cold",
-        "electricity"
-      ],
       "weakness": [
         "psychic",
         "poison",
         "trauma"
       ],
+      "veryWeakness": [],
+      "resists": [
+        "slashing",
+        "cold",
+        "electricity"
+      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -606,15 +648,19 @@
       "name": "Red Drakeworm",
       "level": 45,
       "count": 1,
-      "resists": [
-        "electricity",
-        "fire"
-      ],
       "weakness": [
         "piercing",
         "cold",
         "darkness"
       ],
+      "veryWeakness": [],
+      "resists": [
+        "electricity"
+      ],
+      "veryResists": [
+        "fire"
+      ],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -653,15 +699,18 @@
       "name": "Scion of Norala",
       "level": 45,
       "count": 1,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "cold",
         "electricity"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Bite",
@@ -695,15 +744,18 @@
       "name": "Timothy Elerimon",
       "level": 45,
       "count": 1,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "fire",
         "cold"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Npc Blocking Stance",
@@ -732,15 +784,18 @@
       "name": "Wolfen Berserker",
       "level": 45,
       "count": 1,
+      "weakness": [
+        "poison",
+        "trauma"
+      ],
+      "veryWeakness": [],
       "resists": [
         "slashing",
         "fire",
         "cold"
       ],
-      "weakness": [
-        "poison",
-        "trauma"
-      ],
+      "veryResists": [],
+      "immune": [],
       "spells": [
         {
           "name": "Wariness",
@@ -770,11 +825,14 @@
     "trauma",
     "poison"
   ],
+  "veryWeakness": [],
   "resistance": [
     "slashing",
     "cold",
     "electricity"
   ],
+  "veryResistance": [],
+  "immune": [],
   "incoming": [
     "slashing",
     "crushing"

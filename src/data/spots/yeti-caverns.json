@@ -33,6 +33,9 @@
   ],
   "description": "Frozen tunnels high in the Kur Mountains, home to yetis, ice elementals and a rare spawn that anchors the daily circuit. The cold aura wears down unprepared groups before the pulls do. Solo farming works, but only on the outer loops and well above the group level.",
   "weakness": ["fire", "electricity"],
+  "veryWeakness": [],
   "resistance": ["cold"],
+  "veryResistance": [],
+  "immune": [],
   "incoming": ["cold", "crushing"]
 }

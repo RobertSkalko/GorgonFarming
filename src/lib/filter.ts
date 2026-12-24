@@ -1,4 +1,5 @@
 import { elementById, rewardById, skillById, tagById } from "./config";
+import { spotIsWeakTo, spotTierElements } from "./elementTiers";
 import type { Spot } from "./schema";
 
 export type Filters = {
@@ -43,8 +44,8 @@ export function applyFilters(spots: Spot[], filters: Filters): Spot[] {
         spot.description,
         ...spot.tags.map((id) => tagById.get(id)?.label ?? id),
         ...spot.rewards.map((id) => rewardById.get(id)?.label ?? id),
-        ...spot.weakness.map((id) => elementById.get(id)?.name ?? id),
-        ...spot.resistance.map((id) => elementById.get(id)?.name ?? id),
+        ...spotTierElements(spot).map((id) => elementById.get(id)?.name ?? id),
+        ...spot.incoming.map((id) => elementById.get(id)?.name ?? id),
         ...spot.skillRequirements.map(
           (requirement) => skillById.get(requirement.skill)?.name ?? requirement.skill
         ),
@@ -72,7 +73,7 @@ export function applyFilters(spots: Spot[], filters: Filters): Spot[] {
 
     if (mobMin != null && spot.mobLevels.max < mobMin) return false;
     if (mobMax != null && spot.mobLevels.min > mobMax) return false;
-    if (filters.weakTo && !spot.weakness.includes(filters.weakTo)) return false;
+    if (filters.weakTo && !spotIsWeakTo(spot, filters.weakTo)) return false;
 
     return true;
   });

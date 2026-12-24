@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ElementChip } from "../components/ElementChip";
+import { ElementChip, type ElementState } from "../components/ElementChip";
 import { ElementIcon } from "../components/ElementIcon";
+import { ElementTierSelector } from "../components/ElementTierSelector";
 import { ItemListEditor } from "../components/ItemListEditor";
 import { MonsterEditor } from "../components/MonsterEditor";
 import {
@@ -16,6 +17,7 @@ import {
   type Tone
 } from "../lib/config";
 import { useCatalog } from "../lib/drafts";
+import { getSpotTier, withSpotTier } from "../lib/elementTiers";
 import {
   SIGNIFICANCE_FRACTION,
   blankMonster,
@@ -29,6 +31,7 @@ import {
   blankSpot,
   issueList,
   spotSchema,
+  type ElementTier,
   type ItemRef,
   type Monster,
   type MonsterLibraryEntry,
@@ -45,8 +48,8 @@ const ItemPicker = lazy(() =>
   import("../components/ItemPicker").then((module) => ({ default: module.ItemPicker }))
 );
 
-type ListKey = "tags" | "mobTypes" | "rewards" | "weakness" | "resistance" | "incoming";
-type ElementTone = "weak" | "resist" | "incoming";
+type ListKey = "tags" | "mobTypes" | "rewards" | "incoming";
+type ElementTone = "incoming";
 type ItemListKey = "requiredItems" | "suggestedItems" | "importantLoot";
 
 const itemPickerTitles: Record<ItemListKey, string> = {
@@ -56,8 +59,6 @@ const itemPickerTitles: Record<ItemListKey, string> = {
 };
 
 const elementToneClass: Record<ElementTone, string> = {
-  weak: "is-weak",
-  resist: "is-resist",
   incoming: "is-incoming"
 };
 
@@ -126,6 +127,10 @@ export function EditSpotPage() {
         : [...current, value];
       return { ...previous, [key]: next };
     });
+  }
+
+  function setElementTier(id: string, tier: ElementTier | null) {
+    setForm((previous) => withSpotTier(previous, id, tier));
   }
 
   function setMobLevel(key: "min" | "max", raw: string) {
@@ -260,14 +265,24 @@ export function EditSpotPage() {
   function applySuggestions() {
     const result = suggestProfile(form.monsters);
     setSuggestions(result);
-    if (!result.weakness.length && !result.resistance.length && !result.incoming.length) {
+    const hasElements =
+      result.weakness.length +
+        result.veryWeakness.length +
+        result.resistance.length +
+        result.veryResistance.length +
+        result.immune.length >
+      0;
+    if (!hasElements && !result.incoming.length) {
       setMessage("No elemental data found for these monsters yet. Add spells, weaknesses or resists first.");
       return;
     }
     setForm((previous) => ({
       ...previous,
       weakness: result.weakness,
+      veryWeakness: result.veryWeakness,
       resistance: result.resistance,
+      veryResistance: result.veryResistance,
+      immune: result.immune,
       incoming: result.incoming
     }));
     setIssues([]);
@@ -789,8 +804,9 @@ export function EditSpotPage() {
                 </p>
               )}
               <p className="field-hint">
-                Add the monsters you expect to fight. The damage profile below can then suggest
-                weaknesses, resistances and incoming damage from their spells.
+                Add the monsters you expect to fight. Each monster records how it reacts to all 12
+                damage types, from very weak to immune, and the damage profile below can suggest a
+                spot summary from those tiers and their spells.
               </p>
             </div>
           </section>
@@ -814,20 +830,17 @@ export function EditSpotPage() {
             </div>
             {suggestions && <SuggestionPanel suggestions={suggestions} />}
             <div className="panel form-panel">
-              <ElementPicker
-                label="Weak to"
-                hint="Green. Damage types mobs take extra damage from."
-                tone="weak"
-                selected={form.weakness}
-                onToggle={(value) => toggle("weakness", value)}
-              />
-              <ElementPicker
-                label="Resistant to"
-                hint="Red. Damage types mobs shrug off."
-                tone="resist"
-                selected={form.resistance}
-                onToggle={(value) => toggle("resistance", value)}
-              />
+              <div className="element-picker is-tiered">
+                <h3>Elemental effectiveness</h3>
+                <p className="field-hint">
+                  How the mobs here react to each damage type. Weak and very weak take extra
+                  damage; resistant, very resistant and immune take less or none.
+                </p>
+                <ElementTierSelector
+                  getTier={(elementId) => getSpotTier(form, elementId)}
+                  onChange={setElementTier}
+                />
+              </div>
               <ElementPicker
                 label="Incoming damage"
                 hint="Damage types the mobs deal to the group."
@@ -947,7 +960,19 @@ export function EditSpotPage() {
 
 function SuggestionPanel({ suggestions }: { suggestions: MonsterSuggestions }) {
   const hasData =
-    suggestions.weakness.length + suggestions.resistance.length + suggestions.incoming.length > 0;
+    suggestions.weakness.length +
+      suggestions.veryWeakness.length +
+      suggestions.resistance.length +
+      suggestions.veryResistance.length +
+      suggestions.immune.length +
+      suggestions.incoming.length >
+    0;
+  const weakIds = [...suggestions.weakness, ...suggestions.veryWeakness];
+  const resistIds = [
+    ...suggestions.resistance,
+    ...suggestions.veryResistance,
+    ...suggestions.immune
+  ];
 
   return (
     <div className="panel suggestion-panel">
@@ -967,14 +992,16 @@ function SuggestionPanel({ suggestions }: { suggestions: MonsterSuggestions }) {
             <SuggestionGroup
               label="Weak to"
               tone="weak"
-              ids={suggestions.weakness}
+              ids={weakIds}
               counts={suggestions.weaknessCounts}
+              tiers={suggestions.elementTiers}
             />
             <SuggestionGroup
               label="Resist"
               tone="resist"
-              ids={suggestions.resistance}
+              ids={resistIds}
               counts={suggestions.resistanceCounts}
+              tiers={suggestions.elementTiers}
             />
             <SuggestionGroup
               label="Incoming"
@@ -984,8 +1011,9 @@ function SuggestionPanel({ suggestions }: { suggestions: MonsterSuggestions }) {
             />
           </div>
           <p className="suggestion-note">
-            Weighted by monster counts. Signals below {SIGNIFICANCE_FRACTION * 100}% of the
-            strongest are listed as minor and left out of the applied profile.
+            Weighted by monster count and tier: very weak and very resistant count double, immune
+            counts triple. Signals below {SIGNIFICANCE_FRACTION * 100}% of the strongest are listed
+            as minor and left out of the applied profile.
           </p>
         </>
       ) : (
@@ -1009,12 +1037,14 @@ function SuggestionGroup({
   label,
   tone,
   ids,
-  counts
+  counts,
+  tiers
 }: {
   label: string;
   tone: "weak" | "resist" | "incoming";
   ids: string[];
   counts: ElementWeight[];
+  tiers?: Record<string, ElementTier>;
 }) {
   const applied = counts.filter((entry) => ids.includes(entry.id));
   const minor = counts.filter((entry) => !ids.includes(entry.id));
@@ -1024,18 +1054,22 @@ function SuggestionGroup({
       <span className="suggestion-label">{label}</span>
       {applied.length > 0 ? (
         <div className="chip-wrap">
-          {applied.map((entry) => (
-            <span
-              key={entry.id}
-              className="suggestion-chip"
-              title={`Weighted by ${entry.weight} ${
-                entry.weight === 1 ? "monster" : "monsters"
-              }`}
-            >
-              <ElementChip id={entry.id} state={tone} />
-              <span className="suggestion-weight">&times;{entry.weight}</span>
-            </span>
-          ))}
+          {applied.map((entry) => {
+            const state: ElementState =
+              tone === "incoming" ? "incoming" : (tiers?.[entry.id] ?? tone);
+            return (
+              <span
+                key={entry.id}
+                className="suggestion-chip"
+                title={`${entry.monsters} ${
+                  entry.monsters === 1 ? "monster entry" : "monster entries"
+                } \u00b7 weighted signal ${entry.weight}`}
+              >
+                <ElementChip id={entry.id} state={state} />
+                <span className="suggestion-weight">&times;{entry.weight}</span>
+              </span>
+            );
+          })}
         </div>
       ) : (
         <span className="muted">None</span>

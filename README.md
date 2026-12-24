@@ -21,7 +21,7 @@ The build output in `dist/` is a static site. Routing uses the URL hash, so it w
 ## What is in the box
 
 - **Spot browser** with search, tag filters, mob level range, solo level, and a "weak to damage" filter for build-specific farming.
-- **Spot pages** with tags, mob/recommended levels, mob types, skill requirements, preparation tier, extra preparation, inventory tier, required and suggested items to bring, rewards, important loot with item icons, description, a full 12-element damage profile, incoming damage types, and a monster list with levels, resists, weaknesses and spells.
+- **Spot pages** with tags, mob/recommended levels, mob types, skill requirements, preparation tier, extra preparation, inventory tier, required and suggested items to bring, rewards, important loot with item icons, description, a full 12-element damage profile with five effectiveness tiers, incoming damage types, and a monster list with levels, tiered weaknesses and resistances, and spells.
 - **Preparation and inventory references** with Light, Medium and Heavy tiers and the spots that use each one.
 - **Editor** that validates entries against a shared schema, previews the JSON live, imports existing entries, saves local drafts, and exports a JSON file ready to commit. It also includes skill requirement rows, searchable item catalog lists for required items, suggested items and important loot, a browsable monster library and one-click damage profile suggestions.
 - **Shareable links** such as `/#/spots/wolf-caves` and `/#/preparation/medium`.
@@ -63,7 +63,10 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
   ],
   "description": "A dungeon in the Kur Mountains built around packs of wolves and their kin.",
   "weakness": ["fire", "slashing"],
+  "veryWeakness": [],
   "resistance": ["cold"],
+  "veryResistance": [],
+  "immune": [],
   "incoming": ["cold", "slashing", "crushing"]
 }
 ```
@@ -89,7 +92,10 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
 | `importantLoot` | Optional list of `{ id, name, iconId }` items displayed as the spot's important loot. |
 | `description` | Free text. Line breaks are preserved. |
 | `weakness` | Damage type ids the mobs are weak to. Shown green with a plus. |
+| `veryWeakness` | Damage type ids the mobs are very weak to. Shown green with a double plus. |
 | `resistance` | Damage type ids the mobs resist. Shown red with a minus. |
+| `veryResistance` | Damage type ids the mobs are very resistant to. Shown red with a double minus. |
+| `immune` | Damage type ids the mobs are immune to. Shown gold with a cross. |
 | `incoming` | Damage type ids the mobs deal. Shown as the resistance list. |
 | `monsters` | Optional list of monsters found in the spot; see below. |
 
@@ -103,7 +109,7 @@ The six bundled spots are sample content and are meant to be replaced with real 
 
 ## Monsters
 
-Each spot can list the monsters you expect to fight. A monster records its own level, weaknesses, resistances and spells, and the editor can roll those up into the spot's damage profile:
+Each spot can list the monsters you expect to fight. A monster records its own level, tiered weaknesses and resistances, and spells, and the editor can roll those up into the spot's damage profile:
 
 ```json
 {
@@ -111,8 +117,11 @@ Each spot can list the monsters you expect to fight. A monster records its own l
   "name": "Bloodthirsty Werewolf",
   "level": 45,
   "count": 6,
-  "resists": ["slashing", "cold", "electricity"],
   "weakness": ["poison", "trauma"],
+  "veryWeakness": [],
+  "resists": ["slashing", "cold", "electricity"],
+  "veryResists": [],
+  "immune": [],
   "spells": [
     { "name": "Bite", "kind": "damage", "element": "crushing" },
     { "name": "Howl", "kind": "heal", "element": null }
@@ -126,9 +135,14 @@ Each spot can list the monsters you expect to fight. A monster records its own l
 | `name` | Display name. |
 | `level` | Exact level when known, otherwise `null`. |
 | `count` | How many of this monster the spot contains. Defaults to `1`. |
-| `resists` | Damage type ids the monster resists. |
 | `weakness` | Damage type ids the monster is weak to. |
+| `veryWeakness` | Damage type ids the monster is very weak to. |
+| `resists` | Damage type ids the monster resists. |
+| `veryResists` | Damage type ids the monster is very resistant to. |
+| `immune` | Damage type ids the monster is immune to. |
 | `spells` | `name`, `kind` and optional `element`. |
+
+Each element can only occupy one tier per monster or spot. The editor moves an element to the new tier when its select value changes, and validation flags any element listed in more than one tier.
 
 Spell kinds are `damage`, `heal`, `buff`, `debuff` and `utility`. Damaging spells should carry an `element`; the other kinds can leave it `null`.
 
@@ -136,7 +150,7 @@ Spell kinds are `damage`, `heal`, `buff`, `debuff` and `utility`. Damaging spell
 
 The editor's **Browse library** button opens the bundled monster library in `src/data/monsters.json`. Search by name, area, spell or element, filter by area and monster type, then add a result straight into the spot. Selecting an area also reveals an **Add all** button that pulls in every monster from that area at count `1`.
 
-Library entries come from the official Project: Gorgon wiki (`Category:Creatures by Area`) and the game's `ai.json` / `abilities.json` data, and are matched by the `AIP:` template on each wiki page. The public CDN does not expose spawn counts, so counts are entered manually on each monster.
+The monster library is a hybrid of two data sources. The wiki supplies the area categories, mob pages, level ranges and infobox effectiveness tiers (`effective`, `veffective`, `ineffective`, `vineffective`, `immune`). The CDN supplies `ai.json` and `abilities.json`, which are used to match each mob's ability set to its wiki page via the `AIP:` template, build spell lists and add passive resistance buffs. The CDN does not publish innate resistance tiers or spawn counts, so counts are entered manually on each monster.
 
 Regenerate the library with:
 
@@ -148,7 +162,7 @@ The wiki does not publish an exact level for every monster, so library levels ar
 
 ### Damage profile suggestions
 
-**Suggest from monsters** weights every monster by its `count`. Elements they are weak to become the spot's weakness list, elements they resist become the resistance list, and damaging spell elements become the incoming damage list. Weights are compared against the strongest signal for that list; anything below 25% of it is shown as minor and left out of the applied profile. Mixed signals are called out before anything is saved.
+**Suggest from monsters** weights every monster by its `count` and effectiveness tier. Very weak and very resistant count double, and immune counts triple. Each element's winning tier becomes that element's spot summary tier: elements on the weak side populate `weakness` or `veryWeakness`, elements on the resistant side populate `resistance`, `veryResistance` or `immune`, and damaging spell elements become the incoming damage list. Weights are compared against the strongest signal for that list; anything below 25% of it is shown as minor and left out of the applied profile. Mixed signals are called out before anything is saved.
 
 ### Item and skill catalogs
 
@@ -166,7 +180,7 @@ The CDN exposes item icons at `https://cdn.projectgorgon.com/v492/icons/icon_{Ic
 
 Open `/#/editor` to create, edit, import or export entries. Drafts are stored in the browser (`localStorage`) so you can iterate without a backend. A draft with the same id as a bundled spot overrides it locally; export the file and commit it to `src/data/spots/` to publish.
 
-Imports are validated against the schema in `src/lib/schema.ts`, including checks that every referenced tag, element, reward, skill and preset id exists, and that monster, item and skill entries are not duplicated.
+Imports are validated against the schema in `src/lib/schema.ts`, including checks that every referenced tag, element, reward, skill and preset id exists, that monster, item and skill entries are not duplicated, and that no element is listed in conflicting effectiveness tiers.
 
 ## Icons
 

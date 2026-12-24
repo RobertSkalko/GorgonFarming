@@ -211,11 +211,42 @@ function classifyAbility(ability, internalName) {
   return { name: displayName(ability, internalName), kind, element };
 }
 
-function resistsFromAbility(ability) {
+const TIER_FIELDS = {
+  weak: "weakness",
+  veryWeak: "veryWeakness",
+  resist: "resists",
+  veryResist: "veryResists",
+  immune: "immune"
+};
+
+const TIER_PRIORITY = {
+  weak: 1,
+  veryWeak: 2,
+  resist: 3,
+  veryResist: 4,
+  immune: 5
+};
+
+function resistancesFromAbility(ability) {
   if (!ability?.IsHarmless) return [];
   const text = `${ability.Description ?? ""} ${ability.SpecialInfo ?? ""}`;
-  const match = text.match(/(?:become\s+(?:highly\s+)?resistant|resistance)\s+to\s+([^.;]+)/i);
-  return match ? mapElements(match[1]) : [];
+  const patterns = [
+    { pattern: /become\s+highly\s+resistant\s+to\s+([^.;]+)/gi, tier: "veryResist" },
+    { pattern: /become\s+resistant\s+to\s+([^.;]+)/gi, tier: "resist" },
+    {
+      pattern: /(?:granting\s+you\s+|gain\s+\d+%\s+)?resistance\s+to\s+([^.;]+)/gi,
+      tier: "resist"
+    }
+  ];
+  const results = [];
+  for (const { pattern, tier } of patterns) {
+    for (const match of text.matchAll(pattern)) {
+      for (const id of mapElements(match[1])) {
+        results.push({ id, tier });
+      }
+    }
+  }
+  return results;
 }
 
 function findAiKey(text, title, ai, aiKeys) {
@@ -245,15 +276,46 @@ function buildSpells(aiKey, ai, abilityByName) {
   return spells;
 }
 
-function buildResists(aiKey, ai, abilityByName, infobox) {
-  const resists = new Set(mapElements(`${infobox.ineffective ?? ""}, ${infobox.vineffective ?? ""}`));
+function buildTiers(aiKey, ai, abilityByName, infobox) {
+  const wikiTiers = new Map();
+  const abilityTiers = new Map();
+
+  function setTier(target, id, tier) {
+    const current = target.get(id);
+    if (current && TIER_PRIORITY[current] > TIER_PRIORITY[tier]) return;
+    target.set(id, tier);
+  }
+
+  for (const id of mapElements(infobox.effective)) setTier(wikiTiers, id, "weak");
+  for (const id of mapElements(infobox.veffective)) setTier(wikiTiers, id, "veryWeak");
+  for (const id of mapElements(infobox.ineffective)) setTier(wikiTiers, id, "resist");
+  for (const id of mapElements(
+    `${infobox.vineffective ?? ""}, ${infobox["very ineffective"] ?? ""}`
+  )) {
+    setTier(wikiTiers, id, "veryResist");
+  }
+  for (const id of mapElements(infobox.immune)) setTier(wikiTiers, id, "immune");
+
   const abilities = ai[aiKey]?.Abilities ?? {};
   for (const internalName of Object.keys(abilities)) {
-    for (const id of resistsFromAbility(abilityByName.get(internalName))) {
-      resists.add(id);
+    for (const { id, tier } of resistancesFromAbility(abilityByName.get(internalName))) {
+      if (wikiTiers.has(id)) continue;
+      setTier(abilityTiers, id, tier);
     }
   }
-  return [...resists];
+
+  const combined = new Map([...wikiTiers, ...abilityTiers]);
+  const tiers = {
+    weakness: [],
+    veryWeakness: [],
+    resists: [],
+    veryResists: [],
+    immune: []
+  };
+  for (const [id, tier] of combined) {
+    tiers[TIER_FIELDS[tier]].push(id);
+  }
+  return tiers;
 }
 
 const areaRoot = await getJson(
@@ -317,10 +379,7 @@ for (const area of areas) {
     const infobox = parseInfobox(text);
     const aiKey = findAiKey(text, title, ai, aiKeys);
     const spells = aiKey ? buildSpells(aiKey, ai, abilityByName) : [];
-    const weakness = mapElements(infobox.effective);
-    const resists = aiKey
-      ? buildResists(aiKey, ai, abilityByName, infobox)
-      : mapElements(`${infobox.ineffective ?? ""}, ${infobox.vineffective ?? ""}`);
+    const tiers = buildTiers(aiKey, ai, abilityByName, infobox);
     const lootLevel = parseLootLevel(text);
     const levelRange = areaLevel ?? lootLevel;
     const level =
@@ -337,8 +396,11 @@ for (const area of areas) {
       id,
       name: cleanMonsterName(title),
       level,
-      resists,
-      weakness,
+      weakness: tiers.weakness,
+      veryWeakness: tiers.veryWeakness,
+      resists: tiers.resists,
+      veryResists: tiers.veryResists,
+      immune: tiers.immune,
       spells,
       area: area.areaName,
       levelMin: levelRange?.min ?? null,

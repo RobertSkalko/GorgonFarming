@@ -7,7 +7,45 @@ import {
   skillById,
   tagById
 } from "./config";
-import type { Spot } from "./schema";
+import {
+  elementTierLabels,
+  monsterTierFields,
+  spotTierFields
+} from "./elementTiers";
+import {
+  elementTiers,
+  type ElementTier,
+  type Spot
+} from "./schema";
+
+function tierConflicts(
+  lists: [ElementTier, string[]][],
+  label: string,
+  issues: string[]
+) {
+  const seen = new Map<string, ElementTier>();
+  for (const [tier, ids] of lists) {
+    const own = new Set<string>();
+    for (const id of ids) {
+      if (own.has(id)) {
+        issues.push(
+          `${label}: duplicate ${elementTierLabels[tier].toLowerCase()} element "${id}"`
+        );
+      }
+      own.add(id);
+      const previous = seen.get(id);
+      if (previous && previous !== tier) {
+        issues.push(
+          `${label}: "${id}" is listed as both ${elementTierLabels[
+            previous
+          ].toLowerCase()} and ${elementTierLabels[tier].toLowerCase()}`
+        );
+      } else if (!previous) {
+        seen.set(id, tier);
+      }
+    }
+  }
+}
 
 export function referenceIssues(spot: Spot): string[] {
   const issues: string[] = [];
@@ -21,9 +59,15 @@ export function referenceIssues(spot: Spot): string[] {
   unknownIds(spot.tags, tagById, "Tags");
   unknownIds(spot.mobTypes, mobTypeById, "Mob types");
   unknownIds(spot.rewards, rewardById, "Rewards");
-  unknownIds(spot.weakness, elementById, "Weakness");
-  unknownIds(spot.resistance, elementById, "Resistance");
   unknownIds(spot.incoming, elementById, "Incoming damage");
+
+  const spotTierLists = elementTiers.map(
+    (tier) => [tier, spot[spotTierFields[tier]]] as [ElementTier, string[]]
+  );
+  for (const [tier, ids] of spotTierLists) {
+    unknownIds(ids, elementById, `Damage profile ${elementTierLabels[tier].toLowerCase()}`);
+  }
+  tierConflicts(spotTierLists, "Damage profile", issues);
 
   const skillIds = new Set<string>();
   for (const requirement of spot.skillRequirements) {
@@ -65,8 +109,13 @@ export function referenceIssues(spot: Spot): string[] {
       issues.push(`Monsters: duplicate id "${monster.id}"`);
     }
     monsterIds.add(monster.id);
-    unknownIds(monster.weakness, elementById, `${label} weakness`);
-    unknownIds(monster.resists, elementById, `${label} resists`);
+    const monsterTierLists = elementTiers.map(
+      (tier) => [tier, monster[monsterTierFields[tier]]] as [ElementTier, string[]]
+    );
+    for (const [tier, ids] of monsterTierLists) {
+      unknownIds(ids, elementById, `${label} ${elementTierLabels[tier].toLowerCase()}`);
+    }
+    tierConflicts(monsterTierLists, label, issues);
     for (const spell of monster.spells) {
       if (spell.element && !elementById.has(spell.element)) {
         issues.push(`${label} spell "${spell.name}": unknown element "${spell.element}"`);

@@ -32,6 +32,9 @@
   ],
   "description": "A damp cavern network ruled by fungoids and their myconian handlers. Spore clouds and ranged psychic attacks make clean pulls matter more than raw damage. Groups should bring a plan for the boss room, where the adds arrive in waves.",
   "weakness": ["fire", "slashing"],
+  "veryWeakness": [],
   "resistance": ["poison"],
+  "veryResistance": [],
+  "immune": [],
   "incoming": ["poison", "nature", "psychic"]
 }

@@ -1,5 +1,14 @@
 import { elements } from "./config";
-import type { Monster, MonsterLibraryEntry } from "./schema";
+import {
+  elementTierWeights,
+  monsterTierFields
+} from "./elementTiers";
+import {
+  elementTiers,
+  type ElementTier,
+  type Monster,
+  type MonsterLibraryEntry
+} from "./schema";
 import { slugify } from "./utils";
 
 const elementOrder = new Map(elements.map((element, index) => [element.id, index]));
@@ -14,11 +23,15 @@ export type ElementWeight = {
 
 export type MonsterSuggestions = {
   weakness: string[];
+  veryWeakness: string[];
   resistance: string[];
+  veryResistance: string[];
+  immune: string[];
   incoming: string[];
   weaknessCounts: ElementWeight[];
   resistanceCounts: ElementWeight[];
   incomingCounts: ElementWeight[];
+  elementTiers: Record<string, ElementTier>;
   monsterCount: number;
   damageSpellCount: number;
   conflicts: string[];
@@ -30,8 +43,11 @@ export function toSpotMonster(entry: MonsterLibraryEntry): Monster {
     name: entry.name,
     level: entry.level,
     count: 1,
-    resists: [...entry.resists],
     weakness: [...entry.weakness],
+    veryWeakness: [...entry.veryWeakness],
+    resists: [...entry.resists],
+    veryResists: [...entry.veryResists],
+    immune: [...entry.immune],
     spells: entry.spells.map((spell) => ({ ...spell }))
   };
 }
@@ -42,8 +58,11 @@ export function blankMonster(level: number | null): Monster {
     name: "New monster",
     level,
     count: 1,
-    resists: [],
     weakness: [],
+    veryWeakness: [],
+    resists: [],
+    veryResists: [],
+    immune: [],
     spells: []
   };
 }
@@ -59,19 +78,15 @@ export function uniqueMonsterId(base: string, monsters: Monster[]): string {
   return `${root}-${index}`;
 }
 
-function addWeight(
-  target: Map<string, ElementWeight>,
-  id: string,
-  weight: number
-) {
+function addWeight(target: Map<string, ElementWeight>, id: string, weight: number) {
   const current = target.get(id) ?? { id, weight: 0, monsters: 0 };
   current.weight += weight;
   current.monsters += 1;
   target.set(id, current);
 }
 
-function sortedWeights(target: Map<string, ElementWeight>): ElementWeight[] {
-  return [...target.values()].sort(
+function sortWeights(entries: ElementWeight[]): ElementWeight[] {
+  return [...entries].sort(
     (a, b) =>
       b.weight - a.weight ||
       b.monsters - a.monsters ||
@@ -85,9 +100,48 @@ function significantCounts(counts: ElementWeight[]): ElementWeight[] {
   return counts.filter((entry) => entry.weight >= top * SIGNIFICANCE_FRACTION);
 }
 
+type TierCounts = Record<ElementTier, number>;
+
+type ElementScore = {
+  id: string;
+  tiers: TierCounts;
+  monsters: number;
+};
+
+function emptyTierCounts(): TierCounts {
+  return { weak: 0, veryWeak: 0, resist: 0, veryResist: 0, immune: 0 };
+}
+
+function weakSignal(score: ElementScore): number {
+  return (
+    score.tiers.weak * elementTierWeights.weak +
+    score.tiers.veryWeak * elementTierWeights.veryWeak
+  );
+}
+
+function resistSignal(score: ElementScore): number {
+  return (
+    score.tiers.resist * elementTierWeights.resist +
+    score.tiers.veryResist * elementTierWeights.veryResist +
+    score.tiers.immune * elementTierWeights.immune
+  );
+}
+
+function pickTier(score: TierCounts, candidates: ElementTier[]): ElementTier {
+  let best = candidates[0];
+  let bestWeight = -1;
+  for (const tier of candidates) {
+    const weight = score[tier] * elementTierWeights[tier];
+    if (weight > bestWeight) {
+      best = tier;
+      bestWeight = weight;
+    }
+  }
+  return best;
+}
+
 export function suggestProfile(monsters: Monster[]): MonsterSuggestions {
-  const weakness = new Map<string, ElementWeight>();
-  const resistance = new Map<string, ElementWeight>();
+  const scores = new Map<string, ElementScore>();
   const incoming = new Map<string, ElementWeight>();
   let damageSpellCount = 0;
   let monsterCount = 0;
@@ -96,11 +150,20 @@ export function suggestProfile(monsters: Monster[]): MonsterSuggestions {
     const weight = Math.max(1, monster.count);
     monsterCount += weight;
 
-    for (const id of new Set(monster.weakness)) {
-      addWeight(weakness, id, weight);
-    }
-    for (const id of new Set(monster.resists)) {
-      addWeight(resistance, id, weight);
+    const seen = new Set<string>();
+    for (const tier of elementTiers) {
+      for (const id of new Set(monster[monsterTierFields[tier]])) {
+        let score = scores.get(id);
+        if (!score) {
+          score = { id, tiers: emptyTierCounts(), monsters: 0 };
+          scores.set(id, score);
+        }
+        score.tiers[tier] += weight;
+        if (!seen.has(id)) {
+          score.monsters += 1;
+          seen.add(id);
+        }
+      }
     }
 
     const monsterDamage = new Map<string, number>();
@@ -114,38 +177,89 @@ export function suggestProfile(monsters: Monster[]): MonsterSuggestions {
     }
   }
 
-  const weaknessCounts = sortedWeights(weakness);
-  const resistanceCounts = sortedWeights(resistance);
-  const incomingCounts = sortedWeights(incoming);
+  const weaknessCounts: ElementWeight[] = [];
+  const resistanceCounts: ElementWeight[] = [];
+  const weakCandidates: ElementWeight[] = [];
+  const resistCandidates: ElementWeight[] = [];
+  const candidateTiers = new Map<string, ElementTier>();
 
-  const suggestedWeakness = significantCounts(
-    weaknessCounts.filter((entry) => entry.weight > (resistance.get(entry.id)?.weight ?? 0))
-  ).map((entry) => entry.id);
-  const suggestedResistance = significantCounts(
-    resistanceCounts.filter((entry) => entry.weight > (weakness.get(entry.id)?.weight ?? 0))
-  ).map((entry) => entry.id);
-  const suggestedIncoming = significantCounts(incomingCounts).map((entry) => entry.id);
+  for (const score of scores.values()) {
+    const weak = weakSignal(score);
+    const resist = resistSignal(score);
 
-  const conflicts = elements
-    .filter((element) => {
-      const weak = weakness.get(element.id)?.weight ?? 0;
-      const resist = resistance.get(element.id)?.weight ?? 0;
-      return weak > 0 && resist > 0;
-    })
-    .map(
-      (element) =>
-        `${element.name}: weak for ${weakness.get(element.id)?.weight ?? 0} mobs, resisted by ${
-          resistance.get(element.id)?.weight ?? 0
-        }`
-    );
+    if (weak > 0) {
+      weaknessCounts.push({ id: score.id, weight: weak, monsters: score.monsters });
+    }
+    if (resist > 0) {
+      resistanceCounts.push({ id: score.id, weight: resist, monsters: score.monsters });
+    }
+
+    if (weak > resist) {
+      weakCandidates.push({ id: score.id, weight: weak, monsters: score.monsters });
+      candidateTiers.set(score.id, pickTier(score.tiers, ["veryWeak", "weak"]));
+    } else if (resist > weak) {
+      resistCandidates.push({ id: score.id, weight: resist, monsters: score.monsters });
+      candidateTiers.set(score.id, pickTier(score.tiers, ["immune", "veryResist", "resist"]));
+    }
+  }
+
+  const sortedWeaknessCounts = sortWeights(weaknessCounts);
+  const sortedResistanceCounts = sortWeights(resistanceCounts);
+  const incomingCounts = sortWeights([...incoming.values()]);
+
+  const appliedWeak = significantCounts(sortWeights(weakCandidates));
+  const appliedResist = significantCounts(sortWeights(resistCandidates));
+
+  const weakness: string[] = [];
+  const veryWeakness: string[] = [];
+  const resistance: string[] = [];
+  const veryResistance: string[] = [];
+  const immune: string[] = [];
+  const suggestedTiers: Record<string, ElementTier> = {};
+
+  for (const entry of appliedWeak) {
+    const tier = candidateTiers.get(entry.id) ?? "weak";
+    suggestedTiers[entry.id] = tier;
+    if (tier === "veryWeak") {
+      veryWeakness.push(entry.id);
+    } else {
+      weakness.push(entry.id);
+    }
+  }
+
+  for (const entry of appliedResist) {
+    const tier = candidateTiers.get(entry.id) ?? "resist";
+    suggestedTiers[entry.id] = tier;
+    if (tier === "immune") {
+      immune.push(entry.id);
+    } else if (tier === "veryResist") {
+      veryResistance.push(entry.id);
+    } else {
+      resistance.push(entry.id);
+    }
+  }
+
+  const conflicts = elements.flatMap((element) => {
+    const score = scores.get(element.id);
+    if (!score) return [];
+    const weak = weakSignal(score);
+    const resist = resistSignal(score);
+    return weak > 0 && resist > 0
+      ? [`${element.name}: weak signal ${weak}, resistant signal ${resist}`]
+      : [];
+  });
 
   return {
-    weakness: suggestedWeakness,
-    resistance: suggestedResistance,
-    incoming: suggestedIncoming,
-    weaknessCounts,
-    resistanceCounts,
+    weakness,
+    veryWeakness,
+    resistance,
+    veryResistance,
+    immune,
+    incoming: significantCounts(incomingCounts).map((entry) => entry.id),
+    weaknessCounts: sortedWeaknessCounts,
+    resistanceCounts: sortedResistanceCounts,
     incomingCounts,
+    elementTiers: suggestedTiers,
     monsterCount,
     damageSpellCount,
     conflicts

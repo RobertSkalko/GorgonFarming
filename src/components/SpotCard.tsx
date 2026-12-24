@@ -7,6 +7,8 @@ import { SpotIcon } from "./SpotIcon";
 import { TagChip } from "./TagChip";
 
 export function SpotCard({ spot, draft }: { spot: Spot; draft: boolean }) {
+  const bringElements = [...new Set([...spot.veryWeakness, ...spot.weakness])];
+
   return (
     <Link to={`/spots/${spot.id}`} className="spot-card">
       <div className="spot-card-head">
@@ -58,11 +60,11 @@ export function SpotCard({ spot, draft }: { spot: Spot; draft: boolean }) {
         </div>
       )}
 
-      {spot.weakness.length > 0 && (
+      {bringElements.length > 0 && (
         <div className="spot-card-weakness">
           <span className="spot-card-weakness-label">Bring</span>
           <span className="mini-elements">
-            {spot.weakness.map((id) => (
+            {bringElements.map((id) => (
               <ElementIcon key={id} id={id} size={22} />
             ))}
           </span>

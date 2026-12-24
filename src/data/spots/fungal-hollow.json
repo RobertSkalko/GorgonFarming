@@ -32,6 +32,9 @@
   ],
   "description": "A bright, rotting basin of fungus and overgrown elementals. The open layout lets a group spread out, but straying too far pulls the whole grove. Alchemy-minded players like it for the reagent density and the recipe drops from the elite spawns.",
   "weakness": ["fire", "slashing"],
+  "veryWeakness": [],
   "resistance": ["acid"],
+  "veryResistance": [],
+  "immune": [],
   "incoming": ["acid", "cold", "nature"]
 }

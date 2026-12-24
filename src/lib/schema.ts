@@ -15,6 +15,10 @@ export const levelRangeSchema = z
 
 export const spellKindSchema = z.enum(["damage", "heal", "buff", "debuff", "utility"]);
 
+export const elementTiers = ["weak", "veryWeak", "resist", "veryResist", "immune"] as const;
+export const elementTierSchema = z.enum(elementTiers);
+export type ElementTier = (typeof elementTiers)[number];
+
 export const monsterSpellSchema = z
   .object({
     name: z.string().min(1, "A spell name is required"),
@@ -40,8 +44,11 @@ const monsterBaseSchema = z
       .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and single dashes"),
     name: z.string().min(1, "A monster name is required"),
     level: z.number().int().min(1).max(100).nullable().default(null),
-    resists: z.array(z.string()).default([]),
     weakness: z.array(z.string()).default([]),
+    veryWeakness: z.array(z.string()).default([]),
+    resists: z.array(z.string()).default([]),
+    veryResists: z.array(z.string()).default([]),
+    immune: z.array(z.string()).default([]),
     spells: z.array(monsterSpellSchema).default([])
   })
   .strict();
@@ -126,7 +133,10 @@ export const spotSchema = z
     monsters: z.array(monsterSchema).default([]),
     description: z.string().min(1, "A description is required"),
     weakness: z.array(z.string()).default([]),
+    veryWeakness: z.array(z.string()).default([]),
     resistance: z.array(z.string()).default([]),
+    veryResistance: z.array(z.string()).default([]),
+    immune: z.array(z.string()).default([]),
     incoming: z.array(z.string()).default([])
   })
   .strict();
@@ -157,7 +167,10 @@ export function blankSpot(): Spot {
     monsters: [],
     description: "",
     weakness: [],
+    veryWeakness: [],
     resistance: [],
+    veryResistance: [],
+    immune: [],
     incoming: []
   };
 }
