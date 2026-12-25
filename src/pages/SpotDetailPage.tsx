@@ -443,6 +443,42 @@ export function SpotDetailPage() {
           </section>
 
           <section className="section section-tight">
+            <h2>Abilities to bring</h2>
+            <div className="panel bring-panel">
+              <div className="bring-group is-required">
+                <h3>Required</h3>
+                {spot.requiredAbilities.length > 0 ? (
+                  <ul className="loot-list">
+                    {spot.requiredAbilities.map((ability) => (
+                      <li key={ability.id} className="loot-item">
+                        <ItemIcon iconId={ability.iconId} name={ability.name} size={28} />
+                        <span>{ability.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">Nothing required.</p>
+                )}
+              </div>
+              <div className="bring-group is-recommended">
+                <h3>Recommended</h3>
+                {spot.recommendedAbilities.length > 0 ? (
+                  <ul className="loot-list">
+                    {spot.recommendedAbilities.map((ability) => (
+                      <li key={ability.id} className="loot-item">
+                        <ItemIcon iconId={ability.iconId} name={ability.name} size={28} />
+                        <span>{ability.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">No recommendations yet.</p>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="section section-tight">
             <h2>Notable rewards</h2>
             <div className="panel">
               {spot.rewards.length > 0 ? (

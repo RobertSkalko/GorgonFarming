@@ -21,9 +21,9 @@ The build output in `dist/` is a static site. Routing uses the URL hash, so it w
 ## What is in the box
 
 - **Spot browser** with search, tag filters, mob level range, solo level, and a "weak to damage" filter for build-specific farming.
-- **Spot pages** with tags, mob/recommended levels, mob types, skill requirements, preparation tier, extra preparation, inventory tier, required and suggested items to bring, rewards, important loot with item icons, description, a full 12-element damage profile with five effectiveness tiers, incoming damage types, and a collapsible monster list with expandable monster cards showing levels, tiered weaknesses and resistances, and spells.
+- **Spot pages** with tags, mob/recommended levels, mob types, skill requirements, preparation tier, extra preparation, inventory tier, required and suggested items to bring, required and recommended abilities with icons, rewards, important loot with item icons, description, a full 12-element damage profile with five effectiveness tiers, incoming damage types, and a collapsible monster list with expandable monster cards showing levels, tiered weaknesses and resistances, and spells.
 - **Preparation and inventory references** with Light, Medium and Heavy tiers and the spots that use each one.
-- **Editor** that validates entries against a shared schema, previews the JSON live, imports existing entries, saves local drafts, and exports a JSON file ready to commit. It also includes skill requirement rows, searchable item catalog lists for required items, suggested items and important loot, a browsable monster library and one-click damage profile suggestions.
+- **Editor** that validates entries against a shared schema, previews the JSON live, imports existing entries, saves local drafts, and exports a JSON file ready to commit. It also includes skill requirement rows, searchable item and ability catalog lists for required items, suggested items, important loot, required abilities and recommended abilities, a browsable monster library and one-click damage profile suggestions.
 - **Shareable links** such as `/#/spots/wolf-caves` and `/#/preparation/medium`.
 
 ## Adding a grindspot
@@ -55,6 +55,12 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
   "suggestedItems": [
     { "id": "item_15017", "name": "Cold Resistance Potion", "iconId": 5153 },
     { "id": "item_1120", "name": "Fear Oil", "iconId": 5192 }
+  ],
+  "requiredAbilities": [
+    { "id": "ability_1152", "name": "Many Cuts", "iconId": 2113 }
+  ],
+  "recommendedAbilities": [
+    { "id": "ability_1161", "name": "Riposte", "iconId": 2233 }
   ],
   "rewards": ["loot", "xp", "skins"],
   "importantLoot": [
@@ -88,6 +94,8 @@ Entries live as one JSON file per spot in `src/data/spots/`. The editor exports 
 | `inventory` | Id from `src/data/inventory.json`. |
 | `requiredItems` | Optional list of `{ id, name, iconId }` items players must bring or have on hand. |
 | `suggestedItems` | Optional list of `{ id, name, iconId }` items that help but are not mandatory. |
+| `requiredAbilities` | Optional list of `{ id, name, iconId }` abilities players must have available. |
+| `recommendedAbilities` | Optional list of `{ id, name, iconId }` abilities that help but are not mandatory. |
 | `rewards` | Any of the ids in `src/data/rewards.json`. |
 | `importantLoot` | Optional list of `{ id, name, iconId }` items displayed as the spot's important loot. |
 | `description` | Free text. Line breaks are preserved. |
@@ -103,7 +111,7 @@ Damage type ids come from `src/data/elements.json`: `slashing`, `piercing`, `cru
 
 Spots default to always available. Turn that off in the editor and describe the restriction, such as an event window, season, quest prerequisite or access key.
 
-Skill requirements are meant for profession nodes and gated routes, such as Foraging 70 or Mining 50. `requiredItems` are the keys, tools or consumables needed to run the spot; `suggestedItems` are helpful extras such as resistance potions, fear breaks or healing supplies. `importantLoot` entries are the drops, reagents or materials worth listing on the spot page. Pick catalog items in the editor to capture their `id`, `name` and `iconId`, or add a custom item by name (it falls back to an initials badge). The editor flags an item that appears in both the required and suggested lists.
+Skill requirements are meant for profession nodes and gated routes, such as Foraging 70 or Mining 50. `requiredItems` are the keys, tools or consumables needed to run the spot; `suggestedItems` are helpful extras such as resistance potions, fear breaks or healing supplies. `requiredAbilities` are the abilities a player must have available for the spot; `recommendedAbilities` are helpful extras that make the farm smoother or faster. `importantLoot` entries are the drops, reagents or materials worth listing on the spot page. Pick catalog items or abilities in the editor to capture their `id`, `name` and `iconId`, or add a custom entry by name (it falls back to an initials badge). The editor flags an item that appears in both the required and suggested lists, or an ability that appears in both the required and recommended lists.
 
 The six bundled spots are sample content and are meant to be replaced with real entries.
 
@@ -164,9 +172,9 @@ The wiki does not publish an exact level for every monster, so library levels ar
 
 **Suggest from monsters** weights every monster by its `count` and effectiveness tier. Very weak and very resistant count double, and immune counts triple. Each element's winning tier becomes that element's spot summary tier: elements on the weak side populate `weakness` or `veryWeakness`, elements on the resistant side populate `resistance`, `veryResistance` or `immune`, and damaging spell elements become the incoming damage list. Weights are compared against the strongest signal for that list; anything below 25% of it is shown as minor and left out of the applied profile. Mixed signals are called out before anything is saved.
 
-### Item and skill catalogs
+### Item, ability and skill catalogs
 
-The editor's **Browse items** button searches `src/data/items.json`, a catalog of over 11,000 Project: Gorgon items with `id`, `name` and `iconId`. Skill requirement rows use the full skill list in `src/data/skills.json`. Hovering or focusing an item shows a tooltip with its description, effects, skill requirements, equipment slot, stack size, uses and value, sourced from `src/data/item-tooltips.json`. All three files come from the public CDN (`skills.json` and `items.json`). Refresh them with:
+The editor's **Browse items** button searches `src/data/items.json`, a catalog of over 11,000 Project: Gorgon items with `id`, `name` and `iconId`. The **Browse abilities** button searches `src/data/abilities.json`, a catalog of over 4,000 player abilities with `id`, `name`, `iconId`, `skill`, `level` and `description`; the picker can search across those fields or filter by skill, and monster-only and internal abilities are excluded. Skill requirement rows use the full skill list in `src/data/skills.json`. Hovering or focusing an item shows a tooltip with its description, effects, skill requirements, equipment slot, stack size, uses and value, sourced from `src/data/item-tooltips.json`. All four files come from the public CDN (`skills.json`, `items.json` and `abilities.json`). Refresh them with:
 
 ```bash
 npm run sync:reference
@@ -174,13 +182,13 @@ npm run sync:reference
 
 Item tooltips use descriptions and plain-text effects from the CDN item data. Common equipment stat tokens such as `MAX_ARMOR` and `COMBAT_REFRESH_HEALTH_DELTA` are converted to readable lines; tokens without a readable mapping are omitted, and custom items are not in the catalog so they show no tooltip.
 
-The CDN exposes item icons at `https://cdn.projectgorgon.com/v492/icons/icon_{IconId}.png` (verified against the live CDN), so important loot can show real item art without bundling thousands of image files. If an icon fails to load, the page falls back to an initials badge.
+The CDN exposes item and ability icons at `https://cdn.projectgorgon.com/v492/icons/icon_{IconId}.png` (verified against the live CDN), so items and abilities can show real art without bundling thousands of image files. If an icon fails to load, the page falls back to an initials badge.
 
 ## Editor and drafts
 
 Open `/#/editor` to create, edit, import or export entries. Drafts are stored in the browser (`localStorage`) so you can iterate without a backend. A draft with the same id as a bundled spot overrides it locally; export the file and commit it to `src/data/spots/` to publish.
 
-Imports are validated against the schema in `src/lib/schema.ts`, including checks that every referenced tag, element, reward, skill and preset id exists, that monster, item and skill entries are not duplicated, and that no element is listed in conflicting effectiveness tiers.
+Imports are validated against the schema in `src/lib/schema.ts`, including checks that every referenced tag, element, reward, skill and preset id exists, that monster, item, ability and skill entries are not duplicated, and that no element is listed in conflicting effectiveness tiers.
 
 ## Icons
 
@@ -188,7 +196,7 @@ Element icons are stored in `public/icons/elements` and were taken from the [Pro
 
 Grindspot icons go in `public/icons/spots`. Set the entry's `icon` field to the filename, for example `wolf-caves.png`. Missing files fall back to a generated initials badge.
 
-Item icons come from the Project: Gorgon CDN using each item's `iconId`, for example `https://cdn.projectgorgon.com/v492/icons/icon_5009.png`. Catalog items store the `iconId`; custom items leave it `null` and show an initials badge. If the CDN image fails to load, the same badge is used.
+Item and ability icons come from the Project: Gorgon CDN using each entry's `iconId`, for example `https://cdn.projectgorgon.com/v492/icons/icon_5009.png`. Catalog items and abilities store the `iconId`; custom entries leave it `null` and show an initials badge. If the CDN image fails to load, the same badge is used.
 
 ## Customizing the catalogs
 
@@ -198,6 +206,7 @@ Everything in `src/data` is plain JSON:
 - `tags.json`, `mobTypes.json` and `rewards.json` define the selectable labels.
 - `skills.json` lists selectable skills for skill requirements.
 - `items.json` is the searchable item catalog for item pickers.
+- `abilities.json` is the searchable ability catalog for ability pickers.
 - `item-tooltips.json` holds lazily loaded tooltip details keyed by item id.
 - `preparation.json` and `inventory.json` define the Light, Medium and Heavy tiers, their inheritance chain and item lists.
 

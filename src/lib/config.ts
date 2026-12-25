@@ -55,6 +55,15 @@ export type ItemDef = {
   iconId: number | null;
 };
 
+export type AbilityDef = {
+  id: string;
+  name: string;
+  iconId: number | null;
+  skill: string;
+  level: number;
+  description: string;
+};
+
 export const elements = elementsJson as ElementDef[];
 export const tags = tagsJson as TagDef[];
 export const mobTypes = mobTypesJson as LabeledDef[];

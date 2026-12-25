@@ -103,6 +103,17 @@ export const itemRefSchema = z
   })
   .strict();
 
+export const abilityRefSchema = z
+  .object({
+    id: z
+      .string()
+      .min(1, "An ability id is required")
+      .regex(/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/, "Use lowercase letters, numbers, underscores and dashes"),
+    name: z.string().min(1, "An ability name is required"),
+    iconId: z.number().int().min(1).nullable().default(null)
+  })
+  .strict();
+
 export const spotSchema = z
   .object({
     id: z
@@ -128,6 +139,8 @@ export const spotSchema = z
     inventory: z.string().min(1, "Choose an inventory preset"),
     requiredItems: z.array(itemRefSchema).default([]),
     suggestedItems: z.array(itemRefSchema).default([]),
+    requiredAbilities: z.array(abilityRefSchema).default([]),
+    recommendedAbilities: z.array(abilityRefSchema).default([]),
     rewards: z.array(z.string()).default([]),
     importantLoot: z.array(itemRefSchema).default([]),
     monsters: z.array(monsterSchema).default([]),
@@ -144,6 +157,7 @@ export const spotSchema = z
 export type Spot = z.infer<typeof spotSchema>;
 export type SkillRequirement = z.infer<typeof skillRequirementSchema>;
 export type ItemRef = z.infer<typeof itemRefSchema>;
+export type AbilityRef = z.infer<typeof abilityRefSchema>;
 
 export function blankSpot(): Spot {
   return {
@@ -162,6 +176,8 @@ export function blankSpot(): Spot {
     inventory: "light",
     requiredItems: [],
     suggestedItems: [],
+    requiredAbilities: [],
+    recommendedAbilities: [],
     rewards: [],
     importantLoot: [],
     monsters: [],

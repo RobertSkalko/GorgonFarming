@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { AbilityListEditor } from "../components/AbilityListEditor";
 import { ElementChip, type ElementState } from "../components/ElementChip";
 import { ElementIcon } from "../components/ElementIcon";
 import { ElementTierSelector } from "../components/ElementTierSelector";
@@ -31,6 +32,7 @@ import {
   blankSpot,
   issueList,
   spotSchema,
+  type AbilityRef,
   type ElementTier,
   type ItemRef,
   type Monster,
@@ -47,15 +49,24 @@ const MonsterLibrary = lazy(() =>
 const ItemPicker = lazy(() =>
   import("../components/ItemPicker").then((module) => ({ default: module.ItemPicker }))
 );
+const AbilityPicker = lazy(() =>
+  import("../components/AbilityPicker").then((module) => ({ default: module.AbilityPicker }))
+);
 
 type ListKey = "tags" | "mobTypes" | "rewards" | "incoming";
 type ElementTone = "incoming";
 type ItemListKey = "requiredItems" | "suggestedItems" | "importantLoot";
+type AbilityListKey = "requiredAbilities" | "recommendedAbilities";
 
 const itemPickerTitles: Record<ItemListKey, string> = {
   requiredItems: "Add required items",
   suggestedItems: "Add suggested items",
   importantLoot: "Add important loot"
+};
+
+const abilityPickerTitles: Record<AbilityListKey, string> = {
+  requiredAbilities: "Add required abilities",
+  recommendedAbilities: "Add recommended abilities"
 };
 
 const elementToneClass: Record<ElementTone, string> = {
@@ -74,6 +85,7 @@ export function EditSpotPage() {
   const [importText, setImportText] = useState("");
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [itemPickerTarget, setItemPickerTarget] = useState<ItemListKey | null>(null);
+  const [abilityPickerTarget, setAbilityPickerTarget] = useState<AbilityListKey | null>(null);
   const [suggestions, setSuggestions] = useState<MonsterSuggestions | null>(null);
 
   useEffect(() => {
@@ -90,6 +102,7 @@ export function EditSpotPage() {
     setImportText("");
     setLibraryOpen(false);
     setItemPickerTarget(null);
+    setAbilityPickerTarget(null);
     setSuggestions(null);
   }, [id]);
 
@@ -210,6 +223,32 @@ export function EditSpotPage() {
 
   function removeItemFromList(key: ItemListKey, index: number) {
     updateItemList(key, (items) => items.filter((_, position) => position !== index));
+  }
+
+  function updateAbilityList(
+    key: AbilityListKey,
+    update: (abilities: AbilityRef[]) => AbilityRef[]
+  ) {
+    setForm((previous) => {
+      if (key === "requiredAbilities") {
+        return { ...previous, requiredAbilities: update(previous.requiredAbilities) };
+      }
+      return { ...previous, recommendedAbilities: update(previous.recommendedAbilities) };
+    });
+  }
+
+  function addAbilityToList(key: AbilityListKey, ability: AbilityRef) {
+    updateAbilityList(key, (abilities) =>
+      abilities.some((existing) => existing.id === ability.id)
+        ? abilities
+        : [...abilities, ability]
+    );
+  }
+
+  function removeAbilityFromList(key: AbilityListKey, index: number) {
+    updateAbilityList(key, (abilities) =>
+      abilities.filter((_, position) => position !== index)
+    );
   }
 
   function updateMonster(index: number, monster: Monster) {
@@ -768,6 +807,26 @@ export function EditSpotPage() {
             onBrowse={() => setItemPickerTarget("importantLoot")}
           />
 
+          <AbilityListEditor
+            title="Required abilities"
+            emptyText="No required abilities yet. Add abilities a player must have to run this spot."
+            hint="Abilities a player must have available before starting this spot."
+            abilities={form.requiredAbilities}
+            onAdd={(ability) => addAbilityToList("requiredAbilities", ability)}
+            onRemove={(index) => removeAbilityFromList("requiredAbilities", index)}
+            onBrowse={() => setAbilityPickerTarget("requiredAbilities")}
+          />
+
+          <AbilityListEditor
+            title="Recommended abilities"
+            emptyText="No recommended abilities yet. Add abilities that make the farm smoother or faster."
+            hint="Abilities that make the farm smoother, safer or more rewarding, but are not mandatory."
+            abilities={form.recommendedAbilities}
+            onAdd={(ability) => addAbilityToList("recommendedAbilities", ability)}
+            onRemove={(index) => removeAbilityFromList("recommendedAbilities", index)}
+            onBrowse={() => setAbilityPickerTarget("recommendedAbilities")}
+          />
+
           <section className="section form-section">
             <div className="section-head">
               <h2>Monsters</h2>
@@ -951,6 +1010,24 @@ export function EditSpotPage() {
             selected={form[itemPickerTarget]}
             onAdd={(item) => addItemToList(itemPickerTarget, item)}
             onClose={() => setItemPickerTarget(null)}
+          />
+        </Suspense>
+      )}
+
+      {abilityPickerTarget && (
+        <Suspense
+          fallback={
+            <div className="modal-backdrop">
+              <div className="modal loading-modal">Loading ability catalog...</div>
+            </div>
+          }
+        >
+          <AbilityPicker
+            open
+            title={abilityPickerTitles[abilityPickerTarget]}
+            selected={form[abilityPickerTarget]}
+            onAdd={(ability) => addAbilityToList(abilityPickerTarget, ability)}
+            onClose={() => setAbilityPickerTarget(null)}
           />
         </Suspense>
       )}

@@ -102,6 +102,31 @@ export function referenceIssues(spot: Spot): string[] {
     }
   }
 
+  const abilityLists: [string, Spot["requiredAbilities"]][] = [
+    ["Required abilities", spot.requiredAbilities],
+    ["Recommended abilities", spot.recommendedAbilities]
+  ];
+
+  for (const [label, abilities] of abilityLists) {
+    const abilityIds = new Set<string>();
+    for (const ability of abilities) {
+      if (abilityIds.has(ability.id)) {
+        issues.push(`${label}: duplicate ability "${ability.id}"`);
+      }
+      abilityIds.add(ability.id);
+    }
+  }
+
+  for (const ability of spot.requiredAbilities) {
+    if (
+      spot.recommendedAbilities.some((recommended) => recommended.id === ability.id)
+    ) {
+      issues.push(
+        `Abilities to bring: "${ability.name}" is listed as both required and recommended`
+      );
+    }
+  }
+
   const monsterIds = new Set<string>();
   for (const monster of spot.monsters) {
     const label = `Monster ${monster.name || monster.id}`;

@@ -3,6 +3,7 @@ import { writeFile } from "node:fs/promises";
 const CDN = "https://cdn.projectgorgon.com/v492/data";
 const SKILLS_OUTPUT = new URL("../src/data/skills.json", import.meta.url);
 const ITEMS_OUTPUT = new URL("../src/data/items.json", import.meta.url);
+const ABILITIES_OUTPUT = new URL("../src/data/abilities.json", import.meta.url);
 const TOOLTIPS_OUTPUT = new URL("../src/data/item-tooltips.json", import.meta.url);
 const USER_AGENT = "GorgonFarming/0.2 reference sync";
 
@@ -207,6 +208,26 @@ const skills = Object.entries(skillsRaw)
   }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
+const abilitiesRaw = await getJson(`${CDN}/abilities.json`);
+const abilities = Object.entries(abilitiesRaw)
+  .map(([key, ability]) => {
+    const name = typeof ability?.Name === "string" ? ability.Name.trim() : "";
+    const skillKey = typeof ability?.Skill === "string" ? ability.Skill.trim() : "";
+    if (!name || !skillKey || skillKey === "Unknown" || /^\(internal/i.test(name)) return null;
+    const description =
+      typeof ability?.Description === "string" ? ability.Description.trim() : "";
+    return {
+      id: key,
+      name,
+      iconId: Number.isInteger(ability?.IconID) && ability.IconID > 0 ? ability.IconID : null,
+      skill: skillNameByKey.get(skillKey) ?? humanize(skillKey),
+      level: Number.isFinite(ability?.Level) ? ability.Level : 0,
+      description
+    };
+  })
+  .filter(Boolean)
+  .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+
 const itemsRaw = await getJson(`${CDN}/items.json`);
 const items = Object.entries(itemsRaw)
   .map(([key, item]) => ({
@@ -256,6 +277,9 @@ for (const [id, item] of Object.entries(itemsRaw)) {
 
 await writeFile(SKILLS_OUTPUT, `${JSON.stringify(skills, null, 2)}\n`);
 await writeFile(ITEMS_OUTPUT, `${JSON.stringify(items)}\n`);
+await writeFile(ABILITIES_OUTPUT, `${JSON.stringify(abilities)}\n`);
 await writeFile(TOOLTIPS_OUTPUT, `${JSON.stringify(tooltips)}\n`);
 
-console.log(`Wrote ${skills.length} skills, ${items.length} items and ${Object.keys(tooltips).length} item tooltips`);
+console.log(
+  `Wrote ${skills.length} skills, ${items.length} items, ${abilities.length} abilities and ${Object.keys(tooltips).length} item tooltips`
+);
